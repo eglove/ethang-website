@@ -1461,6 +1461,10 @@ hr {
   line-height: var(--text-4xl-line);
 }
 
+/* The featured image sits between the title and the prose, at the width the
+ * article itself uses so the two edges line up. It is a hero, not a figure in
+ * the text: no caption, and it keeps its own aspect ratio rather than being
+ * cropped to a fixed box. */
 /* ── Learn page ───────────────────────────────────────────────────────── */
 
 /* The page head: kicker, title, rule - the shape every page head uses. */
