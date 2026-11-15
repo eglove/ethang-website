@@ -188,6 +188,13 @@ def main():
     port = httpd.server_address[1]
     # The audit harness waits for this line before running the tools.
     print('LISTENING http://%s:%d' % (args.host, port), flush=True)
+    # An interactive run gets a clickable URL on its own line. The audit
+    # pipes stdout, and a pipe is never a tty, so a piped run stops at the
+    # LISTENING line and the harness's drain assumption keeps holding.
+    if sys.stdout.isatty():
+        print('http://%s:%d/' % (args.host, port), flush=True)
+        print('Serving %s (Ctrl+C stops the server)' % os.path.relpath(root),
+              flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
