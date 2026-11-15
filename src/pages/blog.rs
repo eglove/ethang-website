@@ -202,6 +202,20 @@ fn edge(page: usize, max_pages: usize, next: bool) -> String {
     }
 }
 
+/// A post's featured image, resolved to the files the build published.
+///
+/// The featured image is metadata, not page content: it exists so a link
+/// preview has something to show, and it is never rendered into the post.
+/// Putting it in the markup made it the Largest Contentful Paint element on
+/// routes that were otherwise perfect, which is a real cost paid by every
+/// reader for a picture the article did not ask for.
+pub struct FeaturedImage {
+    /// The site-absolute path a link preview advertises as `og:image`.
+    pub og_href: String,
+    /// The text that describes it, advertised as `og:image:alt`.
+    pub alt: String,
+}
+
 /// Render a post page body: the title, then the article prose.
 pub fn render_post(post: &Post, body_html: &str) -> String {
     let heading = el(
@@ -221,7 +235,7 @@ pub fn render_post(post: &Post, body_html: &str) -> String {
 ///
 /// `modified_time` is emitted only when the post was actually revised, matching
 /// the old layout's nil check; `published_time` is always the publication date.
-pub fn post_doc(post: &Post, body_html: &str) -> Doc {
+pub fn post_doc(post: &Post, body_html: &str, featured: Option<&FeaturedImage>) -> Doc {
     Doc {
         title: post.title.clone(),
         description: Some(post_description(post)),
@@ -231,10 +245,13 @@ pub fn post_doc(post: &Post, body_html: &str) -> Doc {
             modified_time: post.updated_date.map(format_rfc3339),
         }),
         preload_image: first_image_src(body_html),
+        preload_srcset: None,
+        preload_sizes: None,
+        og_image: featured.map(|image| image.og_href.clone()),
+        og_image_alt: featured.map(|image| image.alt.clone()),
         body: render_post(post, body_html),
     }
 }
-
 /// The `src` of the first `<img>` in a rendered body, if there is one.
 ///
 /// This is the element most likely to be the page's Largest Contentful Paint,
@@ -429,6 +446,10 @@ pub fn index_doc(posts: &[Post], page: usize) -> Doc {
         }),
         canonical: Some(canonical_url(&page_href(page))),
         article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
         body: render_index(posts, page),
     }
@@ -630,7 +651,7 @@ mod tests {
         let mut p = post("alpha", "Alpha", 1704153600000);
         p.updated_date = Some(1788609600000);
         p.description = Some("A post.".into());
-        let doc = post_doc(&p, "<p>x</p>");
+        let doc = post_doc(&p, "<p>x</p>", None);
         assert_eq!(doc.title, "Alpha");
         assert_eq!(
             doc.canonical.as_deref(),
@@ -686,5 +707,37 @@ mod tests {
             second.canonical.as_deref(),
             Some("https://ethang.dev/blog/page/2/")
         );
+    }
+
+    fn featured() -> FeaturedImage {
+        FeaturedImage {
+            og_href: "/images/blog/alpha/featured-1200.webp".into(),
+            alt: "A pen on a redacted page.".into(),
+        }
+    }
+
+    #[test]
+    fn the_featured_image_is_advertised_as_the_open_graph_image() {
+        let doc = post_doc(&post("alpha", "Alpha", 0), "<p>x</p>", Some(&featured()));
+        assert_eq!(
+            doc.og_image.as_deref(),
+            Some("/images/blog/alpha/featured-1200.webp")
+        );
+        assert_eq!(doc.og_image_alt.as_deref(), Some("A pen on a redacted page."));
+    }
+
+    #[test]
+    fn the_featured_image_is_not_rendered_into_the_post() {
+        let doc = post_doc(&post("alpha", "Alpha", 0), "<p>x</p>", Some(&featured()));
+        // It is metadata for a link preview, not a picture in the article.
+        assert!(!doc.body.contains("featured"), "{}", doc.body);
+        assert!(!doc.body.contains("blog-post__featured"), "{}", doc.body);
+    }
+
+    #[test]
+    fn a_post_without_a_featured_image_advertises_none() {
+        let doc = post_doc(&post("alpha", "Alpha", 0), "<p>x</p>", None);
+        assert_eq!(doc.og_image, None);
+        assert_eq!(doc.og_image_alt, None);
     }
 }

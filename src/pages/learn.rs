@@ -254,6 +254,10 @@ pub fn learn_doc(stages: &[Stage]) -> Doc {
         description: Some(INTRO.into()),
         canonical: Some(canonical_url("/learn")),
         article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
         body: render(stages),
     }

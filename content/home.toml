@@ -1,6 +1,6 @@
 # The home page data: what I have shipped, split into client work and the
-# monorepo this site lives in. Transcribed verbatim from the Astro site's
-# constants/home.ts. `unstuck` is the one-line outcome shown on the card.
+# monorepo this site lives in. `unstuck` is the one-line outcome shown on
+# the card, and is optional.
 
 clientWork = 'Client work'
 monorepo = 'Monorepo'
@@ -74,8 +74,8 @@ name = 'Course tracking (ethang-courses)'
 detail = 'Cloudflare Workers RPC and Drizzle. Course tracking with structured lessons and progress.'
 
 [[monorepoProjects]]
-name = 'This home page (ethang-astro)'
-detail = "Astro, content collections, Tailwind CSS, and Cloudflare Workers. The page you are reading, built from the monorepo's shared content and services."
+name = 'This site (ethang-website)'
+detail = "Rust, static HTML, and Cloudflare's asset worker. The page you are reading, built from markdown with no JavaScript in the output."
 
 [[monorepoProjects]]
 name = 'RSS pipeline (ethang-rss)'

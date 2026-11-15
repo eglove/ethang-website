@@ -235,6 +235,10 @@ pub fn index_doc(tips: &[TipMeta]) -> Doc {
         description: Some("Small, self-contained fixes for sharp edges in CSS and HTML.".into()),
         canonical: Some(canonical_url("/tips")),
         article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
         body: render_index(tips),
     }
@@ -247,6 +251,10 @@ pub fn tip_doc(tip: &Tip, body_html: &str) -> Doc {
         description: tip.description.clone(),
         canonical: Some(canonical_url(&tip_href(&tip.slug))),
         article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
         body: render_tip(tip, body_html),
     }

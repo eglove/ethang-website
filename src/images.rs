@@ -65,6 +65,13 @@ pub struct ProcessedImage {
 #[derive(Debug, Default, Clone)]
 pub struct PublishedImages {
     by_source: BTreeMap<String, String>,
+    /// The [`OG_WIDTH`] variant of a `featured` image, keyed by source name.
+    ///
+    /// A link preview wants roughly 1200px, which is wider than any [`WIDTHS`]
+    /// entry, so `featured` images are published at that width as well and it
+    /// is recorded here rather than in `by_source` - the hero shows the widest
+    /// variant below it, and only the preview asks for this one.
+    og_by_source: BTreeMap<String, String>,
     size_by_href: BTreeMap<String, (u32, u32)>,
 }
 
@@ -75,6 +82,10 @@ impl PublishedImages {
     /// widest variant is what the prose points at - the narrow ones are there
     /// for a `srcset` a hand-written `<img>` does not have.
     fn record(&mut self, source_name: &str, href: &str) {
+        if href.ends_with(&format!("-{OG_WIDTH}.webp")) {
+            self.og_by_source
+                .insert(source_name.to_string(), href.to_string());
+        }
         self.by_source
             .insert(source_name.to_string(), href.to_string());
     }
@@ -104,6 +115,16 @@ impl PublishedImages {
     pub fn href_for(&self, path: &str) -> Option<&str> {
         let name = path.rsplit('/').next().unwrap_or(path);
         self.by_source.get(name).map(String::as_str)
+    }
+
+    /// The [`OG_WIDTH`] variant to advertise as `og:image`, if one was published.
+    ///
+    /// `None` when the source is not a `featured` image, or when the source was
+    /// already narrower than [`OG_WIDTH`] and got no variant of that width. The
+    /// caller falls back to the widest published variant in that case.
+    pub fn og_href_for(&self, path: &str) -> Option<&str> {
+        let name = path.rsplit('/').next().unwrap_or(path);
+        self.og_by_source.get(name).map(String::as_str)
     }
 
     /// Whether anything was published for this post.
@@ -337,7 +358,10 @@ fn variant_widths(stem: &str, source_width: u32) -> Vec<u32> {
         .copied()
         .filter(|width| *width < source_width)
         .collect();
-    if stem.starts_with("featured") && OG_WIDTH < source_width {
+    // `<=` rather than `<`: a source that is already exactly the Open Graph
+    // width still needs that file to exist, because `og:image` points at it
+    // by name and the widest [`WIDTHS`] variant is narrower than it.
+    if stem.starts_with("featured") && OG_WIDTH <= source_width {
         widths.push(OG_WIDTH);
     }
     widths.sort_unstable();

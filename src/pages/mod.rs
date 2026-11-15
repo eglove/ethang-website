@@ -38,6 +38,23 @@ pub struct Doc {
     /// Largest Contentful Paint. Naming it here starts the request with the
     /// inline stylesheet instead.
     pub preload_image: Option<String>,
+    /// The `imagesrcset` for the preloaded image, when it has variants.
+    ///
+    /// A preload names one file. Without the matching `imagesrcset` the
+    /// browser fetches that file whatever the `<img>` would have chosen, so
+    /// a responsive hero would still download its widest variant.
+    pub preload_srcset: Option<String>,
+    /// The `imagesizes` for the preloaded image.
+    pub preload_sizes: Option<String>,
+    /// The image a link preview should show, as a site-absolute path.
+    ///
+    /// This is the `og:image` a chat client, a feed reader, or a search result
+    /// renders when someone shares the page. It is separate from
+    /// [`Doc::preload_image`] on purpose: a preview wants a wide, fixed-ratio
+    /// image, while the preload names whatever the page actually shows first.
+    pub og_image: Option<String>,
+    /// The `og:image:alt` text, when the page has one.
+    pub og_image_alt: Option<String>,
     pub body: String,
 }
 
@@ -214,15 +231,19 @@ fn render_shell(doc: &Doc, links: Links<'_>, css: &str) -> String {
         head.push(el("style", &[], &[raw(css)]));
     }
     if let Some(image) = &doc.preload_image {
-        head.push(void_el(
-            "link",
-            &[
-                ("rel", "preload"),
-                ("as", "image"),
-                ("href", image.as_str()),
-                ("fetchpriority", "high"),
-            ],
-        ));
+        let mut attrs = vec![
+            ("rel", "preload"),
+            ("as", "image"),
+            ("href", image.as_str()),
+            ("fetchpriority", "high"),
+        ];
+        if let Some(srcset) = &doc.preload_srcset {
+            attrs.push(("imagesrcset", srcset.as_str()));
+        }
+        if let Some(sizes) = &doc.preload_sizes {
+            attrs.push(("imagesizes", sizes.as_str()));
+        }
+        head.push(void_el("link", &attrs));
     }
     head.push(void_el(
         "link",
@@ -266,6 +287,25 @@ fn render_shell(doc: &Doc, links: Links<'_>, css: &str) -> String {
         "meta",
         &[("property", "og:type"), ("content", og_type)],
     ));
+    // `og:image` wants an absolute URL: a previewer ignores a relative one,
+    // so this is built from the site constant rather than emitted as the
+    // site-absolute path the rest of the page uses.
+    if let Some(image) = &doc.og_image {
+        let absolute = format!("{SITE}{image}");
+        head.push(void_el(
+            "meta",
+            &[
+                ("property", "og:image"),
+                ("content", absolute.as_str()),
+            ],
+        ));
+        if let Some(alt) = &doc.og_image_alt {
+            head.push(void_el(
+                "meta",
+                &[("property", "og:image:alt"), ("content", alt.as_str())],
+            ));
+        }
+    }
     if let Some(article) = &doc.article {
         head.push(void_el(
             "meta",
@@ -377,6 +417,10 @@ pub fn build_site(out: &Path) -> anyhow::Result<()> {
         description: Some(HOME_DESCRIPTION.into()),
         canonical: Some(canonical_url("/")),
         article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
         body: home::render(&home_data),
     };
@@ -617,6 +661,10 @@ pub fn not_found_doc() -> Doc {
         // A 404 has no canonical URL: it answers for every wrong address.
         canonical: None,
         article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
         body,
     }
@@ -700,7 +748,8 @@ fn write_blog(
             &post.body,
             &render_ctx(&post.slug, &resolve, &size),
         );
-        let doc = blog::post_doc(post, &body);
+        let featured = featured_image(post, published);
+        let doc = blog::post_doc(post, &body, featured.as_ref());
         let twin = format!("/blog/{}/index.md", post.slug);
         let links = Links {
             twin: Some(&twin),
@@ -743,6 +792,33 @@ fn render_ctx<'a>(
     }
 }
 
+/// Resolve a post's `featuredImage` to the file a link preview should show.
+///
+/// `None` when the post declares no featured image, when the declared file
+/// was not published, or when it carries no alt text - `og:image` without
+/// `og:image:alt` is a worse preview than no image at all, and the alt text
+/// is the only description a preview has.
+///
+/// The featured image is never rendered into the page. It is metadata: the
+/// picture a chat client or a search result shows when someone shares the
+/// post. As page content it became the Largest Contentful Paint element on
+/// routes that were otherwise perfect, charging every reader for a picture
+/// the article did not ask for.
+fn featured_image(
+    post: &crate::content::Post,
+    published: Option<&PublishedImages>,
+) -> Option<blog::FeaturedImage> {
+    let declared = post.featured_image.as_deref()?;
+    let alt = post.featured_image_alt.clone()?;
+    let images = published?;
+    // The Open Graph width when the source was wide enough for one, and the
+    // widest published variant otherwise.
+    let og_href = images
+        .og_href_for(declared)
+        .or_else(|| images.href_for(declared))
+        .map(str::to_string)?;
+    Some(blog::FeaturedImage { og_href, alt })
+}
 /// Where a post's `<img>` points: the variant the build published for that
 /// source file, or - when the build published nothing for it - the plain
 /// rooted path, so a broken reference is visible rather than silent.
@@ -771,6 +847,10 @@ mod tests {
             description: None,
             canonical: None,
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: String::new(),
         };
@@ -787,6 +867,10 @@ mod tests {
             description: None,
             canonical: None,
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: String::new(),
         };
@@ -800,6 +884,10 @@ mod tests {
             description: None,
             canonical: None,
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: String::new(),
         };
@@ -813,6 +901,10 @@ mod tests {
             description: Some("a & b".into()),
             canonical: Some("https://ethang.dev/x".into()),
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: String::new(),
         };
@@ -828,6 +920,10 @@ mod tests {
             description: None,
             canonical: None,
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: String::new(),
         };
@@ -859,6 +955,10 @@ mod tests {
             description: None,
             canonical: None,
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: "<p>hi</p>".into(),
         };
@@ -904,6 +1004,10 @@ mod tests {
             description: None,
             canonical: None,
             article: None,
+        og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
         preload_image: None,
             body: String::new(),
         };
@@ -922,7 +1026,11 @@ mod tests {
                 published_time: "2024-01-02T00:00:00.000Z".into(),
                 modified_time: Some("2024-03-05T13:07:00.000Z".into()),
             }),
-            preload_image: None,
+            og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
+        preload_image: None,
             body: String::new(),
         };
         let html = render_doc(&doc, Links::default(), styles());
@@ -945,7 +1053,11 @@ mod tests {
                 published_time: "2024-01-02T00:00:00.000Z".into(),
                 modified_time: None,
             }),
-            preload_image: None,
+            og_image: None,
+        og_image_alt: None,
+        preload_srcset: None,
+        preload_sizes: None,
+        preload_image: None,
             body: String::new(),
         };
         let html = render_doc(&doc, Links::default(), styles());

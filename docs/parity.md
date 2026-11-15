@@ -4,9 +4,11 @@ The rewrite is only finished if every public page of the old Astro site still
 exists and still says what it said. This file records what was checked, how it
 was checked, and the differences that were chosen rather than missed.
 
-The reference is `apps/ethang-monorepo/apps/ethang-astro` (read-only) and the
-`dist/` it produced. `tests/parity.rs` holds the machine-checkable half of this
-document; the numbers below come from comparing the two output trees.
+The old project no longer exists on this machine, so nothing here is
+re-derivable: the route list and the counts below are the frozen record of a
+comparison that was made while both trees were present. `tests/parity.rs`
+holds the machine-checkable half of this document, and it asserts against
+the committed `dist/` rather than against anything from the old repo.
 
 ## Routes
 
