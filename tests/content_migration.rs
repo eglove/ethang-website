@@ -1,5 +1,5 @@
-//! The migration is content, so its tests count content: 37 published posts
-//! out of 39 directories, an images/ directory beside every post, the ten
+//! The migration is content, so its tests count content: 38 published posts
+//! out of 40 directories, an images/ directory beside every post, the ten
 //! Learn stages, and fonts that are served from this repo rather than a CDN.
 
 use std::path::Path;
@@ -16,8 +16,8 @@ fn every_published_post_was_migrated() {
         .filter(|e| e.path().join("index.mdx").exists())
         .count();
     assert_eq!(
-        count, 37,
-        "expected 37 published posts (39 directories, 2 drafts)"
+        count, 38,
+        "expected 38 published posts (40 directories, 2 drafts)"
     );
 }
 
