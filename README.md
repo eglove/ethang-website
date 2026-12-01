@@ -115,7 +115,7 @@ carries a `<style>` element holding only the rules whose selectors can match tha
 page; `tests/css_pruning.rs` proves the pruned sheet matches exactly what the full
 sheet matches, element for element, on every built page.
 
-`tests/css_pruning.rs`, `tests/parity.rs`, and `tests/external_links.rs` all
+`tests/css_pruning.rs` and `tests/external_links.rs` both
 read the committed `dist/`, so run `cargo run --release -- build` before
 `cargo test` when any of them fails.
 

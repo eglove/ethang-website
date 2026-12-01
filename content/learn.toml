@@ -1,18 +1,26 @@
-# The Learn curriculum: the ten stages of "Courses for people who use AI to
+# The Learn curriculum: the eleven stages of "Courses for people who use AI to
 # write software", carried as data so the page renders structure rather than
 # prose. The structure and most of the copy came from the Astro site's
 # src/lib/learn.ts. The wording has since been edited for a reader who has
-# never seen this page, and stage 6 gained a set of sources on the scientific
-# method itself.
+# never seen this page, stage 7 gained a set of sources on the scientific
+# method itself, and stage 5 was added for the thing the rest of the list
+# assumes: handing the work to a model and keeping the part that stays yours.
 #
-# Every entry cites an external source. Nothing here links back to this site's
-# own posts, which are the thing the curriculum is meant to make checkable
-# rather than the evidence for it.
+# Every entry cites an external source, and `every_entry_cites_a_source` in
+# src/pages/learn.rs fails the build when one does not. Nothing here
+# links back to this site's own posts, which are the thing the curriculum is
+# meant to make checkable rather than the evidence for it.
 #
 # The list's own rule is why it is shaped this way: anything the model
 # produces on demand is a prompt, not a course. A course earns its place by
 # teaching a judgment the model cannot supply, or a check it cannot fake.
 # Every stage therefore ends in a prove-it check rather than a reading list.
+#
+# The order follows the split in "Programming Is Not a Skill": the machine
+# absorbs what is expensive to do and cheap to check, so the curriculum spends
+# its length on what is expensive to check. Stage 1 is the only stage about
+# writing code, it is deliberately short, and it is here because you cannot
+# judge a diff in a language you cannot read.
 
 # How an entry is consumed. Format, not difficulty: several `video` entries
 # are harder than several `book` ones.
@@ -28,9 +36,9 @@
 number = 1
 slug = 'fluency'
 title = 'Fluency'
-lede = 'The unglamorous prerequisites that make everything after them cheap. Do this stage first and the rest of the curriculum takes half the time.'
+lede = 'The unglamorous prerequisites that make everything after them cheap: the shell, version control, and enough of one language to read a diff. Do this stage first and the rest of the curriculum takes half the time.'
 doneWhen = 'You can start a project, commit, run it, break it, and read the error without leaving the shell.'
-pairWith = 'Watch the Hard Parts series in sequence, because each one assumes the model the last one built. Take Missing Semester first if the shell is still unfamiliar.'
+pairWith = 'Take Missing Semester first if the shell is still unfamiliar, then watch the four Hard Parts lectures in sequence, because each one assumes the model the last one built. Stop there: the fluency this stage asks for is reading a diff, not writing one from memory.'
 
 [[stages.groups]]
 
@@ -54,9 +62,16 @@ title = 'Crash Course Computer Science'
 note = 'Forty short animated episodes. Watch it before the serious books and the vocabulary stops being a wall.'
 url = 'https://thecrashcourse.com/topic/computerscience/'
 
+[[stages.groups.entries]]
+marker = 'book'
+title = 'Pro Git'
+note = 'Free, and the reference for the one tool every agent session depends on. Read the branching and rewriting-history chapters, not the whole book.'
+by = 'Scott Chacon, Ben Straub'
+url = 'https://git-scm.com/book/en/v2'
+
 [[stages.groups]]
-heading = 'The Hard Parts, in full'
-blurb = "Will Sentance's complete set, all in one register: a lecture where someone reasons in front of you, builds the mental model on a whiteboard, and drills it until it holds. Watch them in sequence rather than cherry-picking, because each one assumes the model the last one built."
+heading = 'One language, to the depth that lets you read a diff'
+blurb = "Will Sentance's lectures, all in one register: someone reasons in front of you, builds the mental model on a whiteboard, and drills it until it holds. Watch them in sequence rather than cherry-picking, because each one assumes the model the last one built. Four of the seven are here. The object-oriented and functional lectures teach a taxonomy you will not use to read a diff, and the neural-network lecture belongs in stage 9, where it already is."
 
 [[stages.groups.entries]]
 marker = 'course'
@@ -66,20 +81,8 @@ url = 'https://master.dev/courses/javascript-hard-parts-v3/'
 
 [[stages.groups.entries]]
 marker = 'course'
-title = 'The Hard Parts of Object Oriented JavaScript'
-note = 'Prototypal design, and how it enables ES6 classes under the hood.'
-url = 'https://master.dev/courses/object-oriented-js/'
-
-[[stages.groups.entries]]
-marker = 'course'
-title = 'The Hard Parts of Functional JavaScript'
-note = 'Higher-order functions, composition, pure functions, and immutability.'
-url = 'https://master.dev/courses/functional-js-fundamentals/'
-
-[[stages.groups.entries]]
-marker = 'course'
 title = 'The Hard Parts of Asynchronous JavaScript'
-note = 'Promises and async/await from the call stack, event loop, callback queue, and micro-task queue.'
+note = 'Promises and async/await from the call stack, event loop, callback queue, and micro-task queue. The lecture here you will use daily, because most agent-generated bugs are timing stories.'
 url = 'https://master.dev/courses/javascript-new-hard-parts/'
 
 [[stages.groups.entries]]
@@ -91,15 +94,8 @@ url = 'https://master.dev/courses/servers-node-js/'
 [[stages.groups.entries]]
 marker = 'course'
 title = 'The Hard Parts of UI Development'
-note = 'Data binding, templating, virtual DOM and reconciliation, and hooks, all built from scratch. The clearest account of what React is actually doing.'
+note = 'Data binding, templating, virtual DOM and reconciliation, and hooks, all built from scratch. The clearest account of what React is actually doing, which is the framework a model is most often confidently wrong about.'
 url = 'https://master.dev/courses/hard-parts-ui-dev/'
-
-[[stages.groups.entries]]
-marker = 'course'
-title = 'The Hard Parts of Neural Networks'
-note = "Prediction and training from a basic decision model up to a neural network, with fraud detection and image recognition as the worked examples. Filed with stage 8's material too, but it belongs in this sequence."
-url = 'https://master.dev/courses/hard-parts-ai/'
-alsoIn = [8]
 
 [[stages]]
 number = 2
@@ -123,6 +119,7 @@ marker = 'book'
 title = 'Code'
 note = 'The same ladder in prose, and a different register. Read instead of Nand to Tetris if you want the map before the construction.'
 by = 'Charles Petzold'
+url = 'https://www.charlespetzold.com/code/'
 
 [[stages.groups.entries]]
 marker = 'video'
@@ -193,8 +190,9 @@ url = 'https://pragprog.com/titles/swdddf/domain-modeling-made-functional/'
 [[stages.groups.entries]]
 marker = 'book'
 title = 'Problem Frames'
-note = 'The best treatment of why the hard part of a requirement is the boundary between the machine and the world it models. The book has no stable public page, so look it up by title.'
+note = 'The best treatment of why the hard part of a requirement is the boundary between the machine and the world it models.'
 by = 'Michael Jackson'
+url = 'https://link.springer.com/book/10.1007/978-3-540-68279-0'
 
 [[stages]]
 number = 4
@@ -285,6 +283,91 @@ url = 'https://raft.github.io/'
 
 [[stages]]
 number = 5
+slug = 'delegating-the-work'
+title = 'Delegating the work'
+lede = 'What to hand to a model, what to keep, and how to tell the difference. This is the stage the rest of the list assumes, and the one where the evidence is least comfortable: the tool is real, and so is the slowdown.'
+doneWhen = 'You can name, for one real task, which parts you delegated, which part you kept because it was expensive to check, and the measurement that says the delegation paid.'
+pairWith = 'Read the METR trial first and take the number seriously, then read 12-Factor Agents for what a delegation actually looks like in code, then the security material, because the failure mode is silent and expensive.'
+
+[[stages.groups]]
+heading = 'What a delegation is made of'
+blurb = "The mechanic's account: what an agent loop is, where the context goes, and how to write the tools it calls. Read as engineering, not as product advice."
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Building effective agents'
+note = 'The clearest short account of what an AI agent is, and of when not to build one. Start here: the useful half is the argument for the simplest thing that works, and for a workflow over an agent when the steps are known.'
+by = 'Anthropic'
+url = 'https://www.anthropic.com/engineering/building-effective-agents'
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Effective context engineering for AI agents'
+note = 'The mechanics behind context rot, and why a long session degrades in a way that looks like the model getting worse.'
+by = 'Anthropic'
+url = 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Writing effective tools for agents'
+note = 'The other side of the interface: what a tool has to look like for a model to use it correctly, which is the same question as what a function has to look like for a person to use it correctly.'
+by = 'Anthropic'
+url = 'https://www.anthropic.com/engineering/writing-tools-for-agents'
+
+[[stages.groups.entries]]
+marker = 'corpus'
+title = '12-Factor Agents'
+note = 'The best free account of the shape of a delegation in code: own your control flow, own your context window, own your prompts, and keep the model at the edge rather than the centre. Read the factors, not the framework.'
+by = 'Dex Horthy, HumanLayer'
+url = 'https://github.com/humanlayer/12-factor-agents'
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Claude Code best practices'
+note = "One vendor's operating notes for the harness most people actually use. Useful as a worked example of a delegation doctrine, and worth reading skeptically for exactly that reason."
+by = 'Anthropic'
+url = 'https://www.anthropic.com/engineering/claude-code-best-practices'
+
+[[stages.groups]]
+heading = 'The falsifier, and the check on the delegation'
+blurb = 'The evidence that delegation does not automatically pay, and the security material for the part that goes wrong quietly. Both belong here rather than in the AI-engineering stage, because both are about the act of handing work over.'
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity'
+note = 'The falsifier for the whole stage, and the reason it exists. A randomized controlled trial: sixteen experienced developers, 246 real tasks in mature repositories they averaged five years in. They forecast a 24% speedup, reported a 20% speedup afterward, and were 19% slower when the tools were allowed. Experts predicted 39% and 38% faster. Read it before you trust your own sense of how much the tool is helping.'
+by = 'Becker, Rush, Barnes, Rein (METR)'
+url = 'https://arxiv.org/abs/2507.09089'
+
+[[stages.groups.entries]]
+marker = 'lab'
+title = 'OWASP Top 10 for LLM Applications'
+note = 'Prompt injection is the standing one. The failure lens on agent security, learned by breaking things.'
+url = 'https://genai.owasp.org/llm-top-10/'
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'The lethal trifecta'
+note = 'The shortest useful statement of the security problem: private data, untrusted content, and an outbound channel, in one session, is the whole vulnerability. It is a design constraint, not a prompt to write more carefully.'
+by = 'Simon Willison'
+url = 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/'
+
+[[stages.groups.entries]]
+marker = 'book'
+title = "Simon Willison's blog"
+note = 'The running primary record on prompt injection and agent security, written plainly and updated faster than any course. Read the prompt-injection series in order.'
+by = 'Simon Willison'
+url = 'https://simonwillison.net/series/prompt-injection/'
+
+[[stages.groups.entries]]
+marker = 'book'
+title = 'Exploring Generative AI'
+note = 'Field notes on what teams actually hit when they build with these models.'
+by = 'Martin Fowler and colleagues'
+url = 'https://martinfowler.com/articles/exploring-gen-ai.html'
+
+[[stages]]
+number = 6
 slug = 'reading-code-you-did-not-write'
 title = 'Reading code you did not write'
 lede = 'How to reach a judgment about code you did not type, which is now most of the code in front of you.'
@@ -305,6 +388,7 @@ marker = 'book'
 title = 'Working Effectively with Legacy Code'
 note = 'Sensing and separation, the canonical text on making untested code observable, which is what reading code you did not write requires.'
 by = 'Michael Feathers'
+url = 'https://www.informit.com/store/working-effectively-with-legacy-code-9780131177055'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -325,8 +409,21 @@ title = 'Tooling specifications'
 note = 'SCIP, Tree-sitter, and the Language Server Protocol, read as specifications of what a tool can know about code.'
 url = 'https://microsoft.github.io/language-server-protocol/'
 
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Characteristics of an Effective Code Review'
+note = 'Read as the reason this stage is not the checking stage. Microsoft measured what code review actually produces, and it is knowledge transfer and team awareness rather than defect finding. Reading the diff is the weak instrument, and it was weak before a model wrote any of it.'
+by = 'Bacchelli, Bird'
+url = 'https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/ICSE202013-codereview.pdf'
+
+[[stages.groups.entries]]
+marker = 'corpus'
+title = 'How much do code reviews catch?'
+note = 'The numbers behind the claim above: Fagan in 1976, Bell Labs in 1987, HP in 1996, and Microsoft since, clustering informal review around 15-30% of defects found. Roughly one bug in four, with the rest shipping.'
+url = 'https://autotomy.dev/blog/pr-reviews-catch-15-to-30-percent-defects/'
+
 [[stages]]
-number = 6
+number = 7
 slug = 'checking-the-result-by-measuring-it'
 title = 'Checking the result by measuring it'
 lede = 'Tools that produce a number instead of an opinion: coverage, mutation score, fuzzing, property tests, and the measurements that say whether the code does what you asked.'
@@ -377,6 +474,7 @@ marker = 'book'
 title = 'The Knowledge Machine'
 note = 'Why the method took so long to invent, and why it works even though scientists are not especially rational. The argument is that science succeeded by adopting one narrow rule, that claims must answer to observation and experiment, and by shutting out everything else. Useful for anyone tempted to treat reasoning as the whole of thinking.'
 by = 'Michael Strevens'
+url = 'https://michaelstrevens.com/'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -470,8 +568,9 @@ url = 'https://playwright.dev/'
 [[stages.groups.entries]]
 marker = 'book'
 title = 'Why Programs Fail'
-note = 'The book-length treatment of the same subject, in a different register. The book has no stable public page, so look it up by title.'
+note = 'The book-length treatment of the same subject, in a different register.'
 by = 'Andreas Zeller'
+url = 'https://www.whyprogramsfail.com/'
 
 [[stages.groups]]
 heading = 'What each instrument actually checks'
@@ -522,7 +621,7 @@ by = 'Forsgren, Humble, Kim'
 url = 'https://itrevolution.com/product/accelerate/'
 
 [[stages]]
-number = 7
+number = 8
 slug = 'operating-what-shipped'
 title = 'Operating what shipped'
 lede = 'What happens after deploy: cost, latency, failure, and the economics that decide what to automate.'
@@ -545,14 +644,14 @@ marker = 'video'
 title = 'Distributed Systems'
 note = 'MIT 6.5840. Lectures, labs, and papers free. Implementing Raft remains the most reliable way to learn why consensus is hard.'
 by = 'Robert Morris'
-url = 'https://nil.csail.mit.edu/6.5840/2025/'
+url = 'https://pdos.csail.mit.edu/6.5840/'
 
 [[stages.groups.entries]]
 marker = 'video'
 title = 'Database Systems'
 note = 'CMU 15-445. Free lectures, and the most entertaining database course in existence. The invariants agents break most often live in the schema and the transaction boundary.'
 by = 'Andy Pavlo'
-url = 'https://15445.courses.cs.cmu.edu/fall2024/'
+url = 'https://15445.courses.cs.cmu.edu/fall2025/'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -617,11 +716,12 @@ url = 'https://slsa.dev/'
 [[stages.groups.entries]]
 marker = 'book'
 title = 'Observability Engineering'
-note = 'The publisher has no stable public page, so look it up by title.'
+note = 'The discipline of asking a question of a running system you did not anticipate, rather than reading a dashboard you built in advance. Read it against the vendor pitch it sits inside.'
 by = 'Majors, Fong-Jones, Miranda'
+url = 'https://www.goodreads.com/book/show/57345270-observability-engineering'
 
 [[stages]]
-number = 8
+number = 9
 slug = 'ai-engineering-as-engineering'
 title = 'AI engineering, as engineering'
 lede = 'How to know whether an AI feature works: what the model is doing underneath, and the evals that score it.'
@@ -630,7 +730,7 @@ pairWith = 'Watch Karpathy to see what the model is doing, then read the eval ma
 
 [[stages.groups]]
 heading = "The builder's account"
-blurb = "What belongs here is how to know whether the thing works. Two poles: the builder's account and the auditor's."
+blurb = "What belongs here is how to know whether the thing works. Two poles: the builder's account and the auditor's. The security material sits in stage 5 instead, because it is about the act of delegating rather than about scoring the result."
 
 [[stages.groups.entries]]
 marker = 'video'
@@ -652,6 +752,7 @@ title = 'The Hard Parts of Neural Networks'
 note = 'The same ground in the lecture register, listed in full in stage 1.'
 by = 'Will Sentance'
 url = 'https://master.dev/courses/hard-parts-ai/'
+alsoIn = [1]
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -665,25 +766,11 @@ marker = 'book'
 title = 'AI Engineering'
 note = 'The publisher has no stable public page, so her site is the entry point.'
 by = 'Chip Huyen'
-url = 'https://huyenchip.com/blog/'
+url = 'https://huyenchip.com/books/'
 
 [[stages.groups]]
 heading = "The auditor's account"
 blurb = "Evals are the checking track for this stage, and the skeptical empirical lens is what keeps the builder's account honest."
-
-[[stages.groups.entries]]
-marker = 'paper'
-title = 'Building effective agents'
-note = 'The clearest short account of what an AI agent is, and of when not to build one.'
-by = 'Anthropic'
-url = 'https://www.anthropic.com/engineering/building-effective-agents'
-
-[[stages.groups.entries]]
-marker = 'paper'
-title = 'Effective context engineering for AI agents'
-note = 'The mechanics behind context rot.'
-by = 'Anthropic'
-url = 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -704,33 +791,13 @@ marker = 'book'
 title = 'AI Snake Oil'
 note = 'The skeptical empirical lens on the same claims.'
 by = 'Arvind Narayanan, Sayash Kapoor'
-url = 'https://www.aisnakeoil.com/'
-
-[[stages.groups.entries]]
-marker = 'lab'
-title = 'OWASP Top 10 for LLM Applications'
-note = 'Prompt injection is the standing one. The failure lens on agent security, learned by breaking things.'
-url = 'https://genai.owasp.org/llm-top-10/'
-
-[[stages.groups.entries]]
-marker = 'book'
-title = "Simon Willison's blog"
-note = 'The running primary record on prompt injection and agent security, written plainly and updated faster than any course.'
-by = 'Simon Willison'
-url = 'https://simonwillison.net/'
-
-[[stages.groups.entries]]
-marker = 'book'
-title = 'Exploring Generative AI'
-note = 'Field notes on what teams actually hit when they build with these models.'
-by = 'Martin Fowler and colleagues'
-url = 'https://martinfowler.com/articles/exploring-gen-ai.html'
+url = 'https://www.normaltech.ai/'
 
 [[stages]]
-number = 9
+number = 10
 slug = 'judgment-under-uncertainty'
 title = 'Judgment under uncertainty'
-lede = 'Acting on a forecast, calibrating a prediction, and knowing when a measurement is worth its cost. Predicting well is trainable.'
+lede = 'Acting on a forecast, calibrating a prediction, and knowing when a measurement is worth its cost. Predicting well is trainable, and the METR trial in stage 5 is what it looks like when a room full of experts is wrong in the same direction.'
 doneWhen = 'Your recorded predictions beat chance at a stated horizon, over at least twenty of them.'
 pairWith = 'Use Clearer Thinking to start committing to answers, then keep a written record of predictions and score yourself against it.'
 
@@ -747,18 +814,21 @@ marker = 'book'
 title = 'Thinking in Bets'
 note = 'Separating luck from decision quality.'
 by = 'Annie Duke'
+url = 'https://www.hachettebookgroup.com/titles/annie-duke/thinking-in-bets/9780735216358/'
 
 [[stages.groups.entries]]
 marker = 'book'
 title = 'Superforecasting'
 note = 'Calibration, and how accuracy is actually scored.'
 by = 'Philip Tetlock, Dan Gardner'
+url = 'https://www.goodreads.com/book/show/25330199-superforecasting'
 
 [[stages.groups.entries]]
 marker = 'book'
 title = 'The Scout Mindset'
 note = 'The motivation to notice you were wrong, which no tool supplies.'
 by = 'Julia Galef'
+url = 'https://juliagalef.com/'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -768,7 +838,7 @@ by = 'Kohavi, Tang, Xu'
 url = 'https://experimentguide.com/'
 
 [[stages]]
-number = 10
+number = 11
 slug = 'the-primary-record'
 title = 'The primary record'
 lede = 'The papers and talks behind everything above, for when you want the source rather than the summary.'
@@ -820,6 +890,19 @@ by = 'Edsger Dijkstra'
 url = 'https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD215.html'
 
 [[stages.groups.entries]]
+marker = 'paper'
+title = 'The Software Craftsmanship Manifesto'
+note = 'Read as the objection that does not land. Its commitments are about quality, continuing value, professional community, and productive partnerships; none of them makes manual authorship a condition of quality.'
+url = 'https://manifesto.softwarecraftsmanship.org/'
+
+[[stages.groups.entries]]
+marker = 'paper'
+title = 'Eliminating Toil'
+note = 'The SRE book chapter that supplies the test for what to automate: if a machine can do the task just as well, or the task can be designed away, it is a candidate. The judgment that would be lost is what makes it not toil.'
+by = 'Google SRE'
+url = 'https://sre.google/sre-book/eliminating-toil/'
+
+[[stages.groups.entries]]
 marker = 'video'
 title = 'Papers We Love'
 note = 'Talks on the same papers, in a conversational register, when the PDF is too dry.'
@@ -830,3 +913,4 @@ marker = 'video'
 title = 'SE Radio'
 note = 'Interviews with the people who wrote the systems. The best commute-length source here.'
 url = 'https://www.se-radio.net/'
+

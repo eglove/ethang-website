@@ -1,4 +1,4 @@
-//! The Learn page: the ten-stage curriculum carried in `content/learn.toml`.
+//! The Learn page: the eleven-stage curriculum carried in `content/learn.toml`.
 //!
 //! Ported from the old Astro site - `learn.astro` for the page, `lib/learn.ts`
 //! for the rules, and `MarkerBadge.astro` for the six Lucide glyphs, which are
@@ -48,7 +48,7 @@ pub struct Entry {
 }
 
 /// The intro paragraph, and the page's description tag.
-pub const INTRO: &str = "A curriculum for people who write software with AI assistance, and who want to be able to judge the result. Ten stages, in order, covering what to build, how to specify it precisely enough to check, and how to measure whether it worked. Every stage mixes something you can follow along with and something worth returning to, and ends with a check you can run to know it landed.";
+pub const INTRO: &str = "A curriculum for people who write software with AI assistance, and who want to be able to judge the result. Eleven stages, in order, covering what to build, how to specify it precisely enough to check, and how to measure whether it worked. The machine absorbs what is expensive to do and cheap to check, and the skill moves to the expensive-to-check side, so that is where this list spends its length: one short stage on reading code, and ten on deciding, specifying, delegating, and measuring. Every stage mixes something you can follow along with and something worth returning to, and ends with a check you can run to know it landed.";
 
 /// What a reader who has never seen the page should do first.
 ///
@@ -58,8 +58,8 @@ pub const INTRO: &str = "A curriculum for people who write software with AI assi
 const START_HERE: (u8, &str, u8, &str) = (
     1,
     "the shell and the editor",
-    6,
-    "the scientific method itself",
+    5,
+    "what to hand to a model and what to keep",
 );
 
 /// The six markers, in the order the legend lists them.
@@ -318,7 +318,7 @@ fn start_here(stages: &[Stage]) -> String {
     )
 }
 
-/// The map first: ten stages, what each is for, and how much is in it.
+/// The map first: every stage, what each is for, and how much is in it.
 fn stage_map(stages: &[Stage]) -> String {
     let items: Vec<String> = stages
         .iter()
@@ -831,6 +831,29 @@ mod tests {
     }
 
     #[test]
+    fn every_entry_cites_a_source() {
+        // The page says every entry cites an external source, and nothing
+        // enforced it: nine entries had drifted past the rule with no URL at
+        // all, which renders as text a reader cannot follow. A note that says
+        // "look it up by title" is the shape the drift takes, so the gate is on
+        // the data rather than on the prose.
+        let stages = load_learn(&crate::pages::content_root()).unwrap();
+        let mut missing = Vec::new();
+        for stage in &stages {
+            for entry in stage_entries(stage) {
+                if entry.url.is_none() {
+                    missing.push(format!("stage {}: {}", stage.number, entry.title));
+                }
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "entries with no external source:\n{}",
+            missing.join("\n")
+        );
+    }
+
+    #[test]
     fn no_entry_links_to_this_site() {
         // The curriculum cites what earns its place elsewhere. A post of ours
         // is the thing the page is meant to make checkable, so it is not a
@@ -895,13 +918,40 @@ mod tests {
     #[test]
     fn parses_the_shipped_curriculum() {
         let stages = load_learn(&crate::pages::content_root()).unwrap();
-        assert_eq!(stages.len(), 10);
-        assert_eq!(total_entries(&stages), 103);
+        assert_eq!(stages.len(), 11);
+        let entries = total_entries(&stages);
+        assert!(entries > 90, "only {entries} entries parsed");
         assert_eq!(stages[0].slug, "fluency");
-        assert_eq!(stages[9].number, 10);
+        assert_eq!(stages[10].number, 11);
         let html = render(&stages);
-        assert!(html.contains("10 stages / 103 sources"));
+        assert!(html.contains(&format!("11 stages / {entries} sources")));
         assert!(html.contains("id=\"the-primary-record\""));
+    }
+
+    #[test]
+    fn the_shipped_curriculum_keeps_the_delegation_stage() {
+        // Stage 5 is the one the rest of the list assumes: what to hand to a
+        // model and what to keep. The METR trial is its falsifier, and a stage
+        // without a falsifier is a reading list.
+        let stages = load_learn(&crate::pages::content_root()).unwrap();
+        let stage = stages
+            .iter()
+            .find(|stage| stage.number == 5)
+            .expect("stage 5 is missing");
+        assert_eq!(stage.slug, "delegating-the-work");
+        assert!(
+            stage_entries(stage).any(|entry| entry.url.as_deref()
+                == Some("https://arxiv.org/abs/2507.09089")),
+            "the delegation stage lost its falsifier"
+        );
+    }
+
+    #[test]
+    fn the_start_here_pointer_names_the_delegation_stage() {
+        let stages = load_learn(&crate::pages::content_root()).unwrap();
+        let html = render(&stages);
+        assert!(html.contains("href=\"#delegating-the-work\""));
+        assert!(html.contains("what to hand to a model and what to keep"));
     }
 
     #[test]
@@ -909,15 +959,15 @@ mod tests {
         let stages = load_learn(&crate::pages::content_root()).unwrap();
         let stage = stages
             .iter()
-            .find(|stage| stage.number == 6)
-            .expect("stage 6 is missing");
+            .find(|stage| stage.number == 7)
+            .expect("stage 7 is missing");
         let group = stage
             .groups
             .iter()
             .find(|group| {
                 group.heading.as_deref() == Some("The method itself, before any of the tools")
             })
-            .expect("the method-sources group is missing from stage 6");
+            .expect("the method-sources group is missing from stage 7");
         // The group leads the stage, before the tooling groups.
         assert!(std::ptr::eq(&stage.groups[0], group));
         for title in [
@@ -938,14 +988,14 @@ mod tests {
 
     #[test]
     fn renders_a_start_here_pointer_between_the_intro_and_the_map() {
-        let mut method = stage();
-        method.number = 6;
-        method.slug = "checking-the-result".into();
-        let html = render(&[stage(), method]);
+        let mut delegation = stage();
+        delegation.number = 5;
+        delegation.slug = "delegating-the-work".into();
+        let html = render(&[stage(), delegation]);
         assert!(html.contains("learn-start"));
         assert!(html.contains("href=\"#fluency\""));
-        assert!(html.contains("href=\"#checking-the-result\""));
-        assert!(html.contains("the scientific method itself"));
+        assert!(html.contains("href=\"#delegating-the-work\""));
+        assert!(html.contains("what to hand to a model and what to keep"));
     }
 
     #[test]

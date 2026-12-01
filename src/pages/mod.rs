@@ -445,7 +445,7 @@ pub fn build_site(out: &Path) -> anyhow::Result<()> {
         section: Section::Pages,
         title: "Learn".into(),
         path: "/learn/index.md".into(),
-        note: "A ten-stage curriculum for people who write software with AI assistance, each stage ending in a check that it landed.".into(),
+        note: "An eleven-stage curriculum for people who write software with AI assistance, each stage ending in a check that it landed.".into(),
         body: learn_markdown,
     });
     routes.push(("/learn".into(), None));

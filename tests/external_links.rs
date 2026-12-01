@@ -6,8 +6,8 @@
 //! can be made, because the anchors it covers are written in half a dozen
 //! modules and by pulldown-cmark, and a new one is added by writing a post.
 //!
-//! Run `cargo run --release -- build` before `cargo test`: like `parity.rs`
-//! and `css_pruning.rs`, this reads `dist/` and not a temporary build.
+//! Run `cargo run --release -- build` before `cargo test`: like
+//! `css_pruning.rs`, this reads `dist/` and not a temporary build.
 
 use std::path::{Path, PathBuf};
 

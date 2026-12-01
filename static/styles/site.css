@@ -1492,7 +1492,7 @@ hr {
   line-height: var(--text-sm-line);
 }
 
-/* The map: ten stages as one list, each row a whole-row link. */
+/* The map: every stage as one list, each row a whole-row link. */
 .learn-map {
   margin-block-start: var(--space-xl);
 }
