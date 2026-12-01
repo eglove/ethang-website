@@ -291,28 +291,28 @@ pairWith = 'Read the METR trial first and take the number seriously, then read 1
 
 [[stages.groups]]
 heading = 'What a delegation is made of'
-blurb = "The mechanic's account: what an agent loop is, where the context goes, and how to write the tools it calls. Read as engineering, not as product advice."
+blurb = "The mechanic's account: what an agent loop is, where the context goes, and what it costs. Nothing here is vendor guidance, and the two measurement papers are here because the mechanics are the easy half."
 
 [[stages.groups.entries]]
 marker = 'paper'
-title = 'Building effective agents'
-note = 'The clearest short account of what an AI agent is, and of when not to build one. Start here: the useful half is the argument for the simplest thing that works, and for a workflow over an agent when the steps are known.'
-by = 'Anthropic'
-url = 'https://www.anthropic.com/engineering/building-effective-agents'
+title = 'AI Agents That Matter'
+note = 'Start here, because it is the paper that argues the field is measuring itself badly. Agents are evaluated on accuracy while ignoring cost and reproducibility, so a more expensive agent looks better rather than more expensive. The fix it proposes is the same discipline as stage 7: report the cost, hold the model fixed, and check the result on more than one benchmark.'
+by = 'Kapoor, Stroebl, Siegel, Nadgir, Narayanan'
+url = 'https://arxiv.org/abs/2407.01502'
 
 [[stages.groups.entries]]
 marker = 'paper'
-title = 'Effective context engineering for AI agents'
-note = 'The mechanics behind context rot, and why a long session degrades in a way that looks like the model getting worse.'
-by = 'Anthropic'
-url = 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'
+title = 'Context Rot: How Increasing Input Tokens Impacts LLM Performance'
+note = 'The measured version of what practitioners call context rot: eighteen models, including the current frontier, degrade as input length grows, and not uniformly. The benchmark everyone trusted for long context is a lexical lookup that hides it. Read this before you trust a long session, and before you trust a vendor telling you the window is big enough.'
+by = 'Hong, Troynikov, Huber (Chroma)'
+url = 'https://research.trychroma.com/context-rot'
 
 [[stages.groups.entries]]
-marker = 'paper'
-title = 'Writing effective tools for agents'
-note = 'The other side of the interface: what a tool has to look like for a model to use it correctly, which is the same question as what a function has to look like for a person to use it correctly.'
-by = 'Anthropic'
-url = 'https://www.anthropic.com/engineering/writing-tools-for-agents'
+marker = 'book'
+title = 'Agents'
+note = "The best free chapter-length treatment of the design space, and the one that is explicit about the tradeoff: the more autonomy you grant, the harder the failure is to plan for. Read it against AI Agents That Matter, because Huyen is more optimistic about autonomy than that paper's measurements support."
+by = 'Chip Huyen'
+url = 'https://huyenchip.com/2025/01/07/agents.html'
 
 [[stages.groups.entries]]
 marker = 'corpus'
@@ -320,13 +320,6 @@ title = '12-Factor Agents'
 note = 'The best free account of the shape of a delegation in code: own your control flow, own your context window, own your prompts, and keep the model at the edge rather than the centre. Read the factors, not the framework.'
 by = 'Dex Horthy, HumanLayer'
 url = 'https://github.com/humanlayer/12-factor-agents'
-
-[[stages.groups.entries]]
-marker = 'paper'
-title = 'Claude Code best practices'
-note = "One vendor's operating notes for the harness most people actually use. Useful as a worked example of a delegation doctrine, and worth reading skeptically for exactly that reason."
-by = 'Anthropic'
-url = 'https://www.anthropic.com/engineering/claude-code-best-practices'
 
 [[stages.groups]]
 heading = 'The falsifier, and the check on the delegation'
@@ -749,10 +742,9 @@ url = 'https://www.3blue1brown.com/topics/neural-networks'
 [[stages.groups.entries]]
 marker = 'course'
 title = 'The Hard Parts of Neural Networks'
-note = 'The same ground in the lecture register, listed in full in stage 1.'
+note = 'The same ground in the lecture register, and the one lecture in the Hard Parts series that is about the model rather than about the language.'
 by = 'Will Sentance'
 url = 'https://master.dev/courses/hard-parts-ai/'
-alsoIn = [1]
 
 [[stages.groups.entries]]
 marker = 'book'
