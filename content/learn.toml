@@ -188,6 +188,13 @@ by = 'Scott Wlaschin'
 url = 'https://pragprog.com/titles/swdddf/domain-modeling-made-functional/'
 
 [[stages.groups.entries]]
+marker = 'course'
+title = 'Domain Modeling for Humans and AI'
+note = 'The follow-along for this stage, and the only entry in it you can practise against. Entities, value objects, and aggregates that carry real business rules, bounded contexts drawn with domain experts, and validations that keep the system consistent. Four and a half hours, and the framing is the point: the model is what you hand a model.'
+by = 'Mike North'
+url = 'https://master.dev/courses/domain-modeling/'
+
+[[stages.groups.entries]]
 marker = 'book'
 title = 'Problem Frames'
 note = 'The best treatment of why the hard part of a requirement is the boundary between the machine and the world it models.'
@@ -287,16 +294,23 @@ slug = 'delegating-the-work'
 title = 'Delegating the work'
 lede = 'What to hand to a model, what to keep, and how to tell the difference. This is the stage the rest of the list assumes, and the one where the evidence is least comfortable: the tool is real, and so is the slowdown.'
 doneWhen = 'You can name, for one real task, which parts you delegated, which part you kept because it was expensive to check, and the measurement that says the delegation paid.'
-pairWith = 'Read the METR trial first and take the number seriously, then read 12-Factor Agents for what a delegation actually looks like in code, then the security material, because the failure mode is silent and expensive.'
+pairWith = 'Take the course first if you want the practice before the argument, then read the METR trial and take the number seriously, then 12-Factor Agents for what a delegation actually looks like in code, then the security material, because the failure mode is silent and expensive.'
 
 [[stages.groups]]
 heading = 'What a delegation is made of'
 blurb = "The mechanic's account: what an agent loop is, where the context goes, and what it costs. Nothing here is vendor guidance, and the two measurement papers are here because the mechanics are the easy half."
 
 [[stages.groups.entries]]
+marker = 'course'
+title = 'Agentic Software Development: Working with Coding Agents'
+note = 'The follow-along for this stage, and the only thing here that teaches the act itself rather than the evidence about it. Choosing between guiding an agent, delegating a goal, and coordinating several; preparing a repository with instructions, checks, and safe permissions; building the feedback loop; and reviewing a checked change before it lands. Nine hours, updated for the current tooling, with quizzes.'
+by = 'Maximilian Schwarzmüller'
+url = 'https://infinite.academind.com/courses/working-with-coding-agents'
+
+[[stages.groups.entries]]
 marker = 'paper'
 title = 'AI Agents That Matter'
-note = 'Start here, because it is the paper that argues the field is measuring itself badly. Agents are evaluated on accuracy while ignoring cost and reproducibility, so a more expensive agent looks better rather than more expensive. The fix it proposes is the same discipline as stage 7: report the cost, hold the model fixed, and check the result on more than one benchmark.'
+note = 'Read this before the rest of the papers, because it argues the field is measuring itself badly. Agents are evaluated on accuracy while ignoring cost and reproducibility, so a more expensive agent looks better rather than more expensive. The fix it proposes is the same discipline as stage 7: report the cost, hold the model fixed, and check the result on more than one benchmark.'
 by = 'Kapoor, Stroebl, Siegel, Nadgir, Narayanan'
 url = 'https://arxiv.org/abs/2407.01502'
 
