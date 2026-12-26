@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="ss-title ss-desc" font-family="Inter, sans-serif">
   <title id="ss-title">Four shards, two ways: the batch suite dealt round-robin and the Composition suite split by initial letter</title>
-  <desc id="ss-desc">On the left, 36 batch test projects are dealt across four shards by index mod 4, nine projects per shard. On the right, 113 Composition test classes holding 670 tests are split across four shards by the class's initial letter: shard 1 takes B C D E I, shard 2 takes H S V, shard 3 takes A P T, shard 4 takes L M O R W. Storage runs as a single job with no shard. A note explains that a windows-latest runner has four cores and every test module spawns child host processes, so two modules per core is the ceiling.</desc>
+  <desc id="ss-desc">On the left, 36 batch test projects are dealt across four shards by index mod 4, nine projects per shard. On the right, 113 Composition test classes holding 670 tests are split across four shards by the class's initial letter: shard 1 takes B C D E I, shard 2 takes H S V, shard 3 takes A P T, shard 4 takes L M O R W. Storage runs as a single job with no shard. A note explains that a windows-latest runner has four cores and every test module spawns a child host process, so two modules fill the four cores.</desc>
   <defs>
     <linearGradient id="ss-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0b1020"/>
@@ -11,7 +11,7 @@
   <rect width="1200" height="700" fill="url(#ss-bg)"/>
 
   <text x="60" y="54" fill="#e6edf7" font-size="24" font-weight="700">Four shards, two ways</text>
-  <text x="60" y="80" fill="#9fb0cc" font-size="14">A windows-latest runner has four cores, and every test module spawns child hosts of its own: two modules per core is the ceiling.</text>
+  <text x="60" y="80" fill="#9fb0cc" font-size="14">A windows-latest runner has four cores, and every test module spawns a child host of its own: two modules fill the four cores.</text>
 
   <!-- left: batch grid -->
   <text x="60" y="130" fill="#e6edf7" font-size="16" font-weight="600">Build &amp; Test (batch)</text>

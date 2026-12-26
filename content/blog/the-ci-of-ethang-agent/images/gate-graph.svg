@@ -32,7 +32,7 @@
   <rect x="60" y="170" width="250" height="88" rx="10" fill="#16233c" stroke="#38bdf8" stroke-width="2"/>
   <text x="80" y="198" fill="#e6edf7" font-size="15" font-weight="600">Build &amp; Test (batch)</text>
   <text x="80" y="222" fill="#9fb0cc" font-size="13">4 shards · 36 projects</text>
-  <text x="80" y="242" fill="#6f809c" font-size="12">index mod 4 · 2 modules per core</text>
+  <text x="80" y="242" fill="#6f809c" font-size="12">index mod 4 · 2 modules per runner</text>
 
   <rect x="330" y="170" width="250" height="88" rx="10" fill="#16233c" stroke="#38bdf8" stroke-width="2"/>
   <text x="350" y="198" fill="#e6edf7" font-size="15" font-weight="600">Build &amp; Test (Composition)</text>

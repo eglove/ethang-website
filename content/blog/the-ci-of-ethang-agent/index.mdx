@@ -1,6 +1,6 @@
 ---
 blogCategory: "Engineering"
-description: "eThang Agent's CI is 14 jobs in one workflow with four more workflows around it. What each gate answers, why the suite is split four ways, how the ratchet raises its own baselines, and how a version bump becomes a signed release."
+description: "Why eThang Agent's CI has 14 jobs and four more workflows around them: what each gate is protecting against, what sharding, mutation testing, an SBOM, and build provenance are for, and why the automation writes back the way it does."
 featuredImage: ./images/featured.png
 featuredImageAlt: "A dark diagram of connected gate boxes in cyan, teal, amber, and pink, above the title The CI of eThang Agent and the line 14 jobs · 5 workflows · one release chain."
 pubDate: "2026-12-26T12:00:00Z"
@@ -11,7 +11,11 @@ updatedDate: "2026-12-26T12:00:00Z"
 
 import PostTable from "../../../components/ui/PostTable.astro";
 
-[eThang Agent](https://github.com/eglove/ethang-agent) runs its checks in five GitHub Actions workflows. One of them, `ci.yml`, holds 14 jobs, and most of those jobs are gates: each answers a question about the commit it runs on, and three of them write back to the repository. This post walks through them in the order a change meets them, and explains the shapes that look odd until you know what they are protecting against.
+[eThang Agent](https://github.com/eglove/ethang-agent) runs its checks in five GitHub Actions workflows. One of them, `ci.yml`, holds 14 jobs, and only three of those run tests. The rest exist because of what the thing being shipped is: a desktop agent that runs with the user's own privileges, spawns processes, reads and writes files, and talks to model providers over the network. A bug in it runs on someone's machine, with their privileges, doing something they did not ask for.
+
+There is a second reason for the size. The repository has one maintainer, so there is no second person who reads every change before it lands. The checks are the second reader. Each gate answers one question about a change, and the rest of this post is those questions: what each one is asking, what it is protecting against, and why the answer has to come from a machine.
+
+## The map
 
 <figure className="my-4">
   <img
@@ -23,51 +27,29 @@ import PostTable from "../../../components/ui/PostTable.astro";
     className="w-full rounded-lg object-cover"
   />
   <figcaption className="text-xs text-night-owl-muted text-center mt-1">
-    ci.yml: 14 jobs, two lanes, and four workflows around it.
+    The map: 14 jobs, two lanes, and four workflows around them.
   </figcaption>
 </figure>
 
-## Five workflows
+Fourteen jobs sounds like a lot until you group them by the question they answer. A few ask whether the code works. Three ask whether the tests would notice if it stopped working. Several ask whether the repository is safe to build from and ship out of. And three write to the repository instead of only reporting: one approves a pull request, one raises a quality floor, one pushes the release tag.
 
 <PostTable
-  headers={["Workflow", "Runs on", "What it owns"]}
+  headers={["Workflow", "The question it answers", "What it is"]}
   rows={[
-    ["ci.yml", "pull request, push to master", "14 jobs: the tests, the gates, the ratchet, the tag, the site build, and the approve bot"],
-    ["CodeQL", "push, pull request, weekly", "C# static analysis with the security-extended query set, built in manual mode"],
-    ["MegaLinter", "push, pull request", "Lints the whole codebase on a trunk push and the diff on a pull request; APPLY_FIXES is none"],
-    ["Scorecard", "push, weekly, branch-protection change", "OSSF Scorecard, published as SARIF to code scanning"],
-    ["Release", "tag v*", "Publishes win-x64, packs the archive and winget manifests, SBOM, provenance attestation, GitHub release"],
+    ["ci.yml", "Does it work, would the tests notice, and what ships?", "14 jobs: the tests, the gates, the ratchet, the tag, the site build, the approve bot"],
+    ["CodeQL", "Does the code have a known class of security bug?", "Static analysis over the C# source, with the security-extended query set"],
+    ["MegaLinter", "Is the repository consistent?", "Many linters in one run; it reports and never fixes"],
+    ["Scorecard", "Is the repository's security posture sound?", "The OpenSSF checklist of supply-chain practices, scored and published"],
+    ["Release", "Is this archive what it claims to be?", "Packages the build, writes the SBOM, attests provenance, publishes the release"],
   ]}
-  caption="The five workflows, their triggers, and what each one owns."
+  caption="The five workflows and the question each one answers."
 />
 
-Two files outside `.github/workflows` shape the gates as much as the workflows do. `dependabot.yml` updates GitHub Actions, NuGet packages, and the site's npm packages weekly, grouped into one pull request per ecosystem with a seven-day cooldown; xunit and the Microsoft.Testing.Extensions packages are held to their current major, and PDFsharp is held below 6.5, for reasons recorded in the file. `CODEOWNERS` assigns every path to the maintainer, so the code-owner rule puts their approval on every pull request.
+Two files outside the workflows matter as much as the workflows do. `CODEOWNERS` gives every path to the maintainer, so the code-owner rule puts a human approval on every pull request. `dependabot.yml` keeps GitHub Actions, NuGet packages, and the site's npm packages current, in one grouped pull request per ecosystem per week, with a seven-day cooldown before a new version is offered. The cooldown is the point: a version published an hour ago has had no time to be looked at by anyone, and a bot that adopts it the moment it appears is the fastest way to install a compromised release. Three dependencies are held back from updates the file names: xunit and the Microsoft.Testing.Extensions packages stay on their current major because a newer one breaks the test host, and PDFsharp stays below 6.5 because that version changes its licence.
 
-## Two lanes
+## Does it work, and why four shards
 
-A pull request and a push to `master` run the same tests. What differs is what gates, what writes back, and what ships.
-
-<figure className="my-4">
-  <img
-    src="/images/blog/the-ci-of-ethang-agent/two-lanes.svg"
-    alt="Two vertical lanes. A pull request runs the tests and gates, the approve job waits for every check run and approves when all are green, and the maintainer merges. A push to master runs the same tests, mutation runs the full project, the ratchet commits a raised baseline as a pull request, the tag job pushes the version tag with a GitHub App token, the release workflow runs off that tag, and the site deploys to Cloudflare"
-    width="1200"
-    height="760"
-    loading="lazy"
-    className="w-full rounded-lg object-cover"
-  />
-  <figcaption className="text-xs text-night-owl-muted text-center mt-1">
-    The pull-request lane gates the merge; the master lane gates the release.
-  </figcaption>
-</figure>
-
-On a pull request, the `approve` job waits for the run's own dependencies and then for every other check run on the head commit, including the MegaLinter and CodeQL runs that may still be going. When they are all green it approves the pull request as `github-actions[bot]`; if any check failed, it refuses. A pull request the workflow opened itself is skipped, because that one is the maintainer's to review. A branch that is behind its base is updated first, so the next run approves the new head.
-
-The merge stays with a person. The comment on the job gives the reason: a push made with the workflow token starts no workflow run, so a merge done by the bot would land on `master` with none of the push-triggered jobs ever running.
-
-## The suite, split four ways
-
-The suite is 36 test projects plus a Composition project holding 670 tests across 113 classes. Run in one process on a 24-core machine it costs 2m 34s; split across jobs it costs 2m 13s and stops the contention that made Composition's tests flake under load. Both numbers are in the comment on the batch job.
+The test suite is the part every repository has, so it is the part whose shape needs the most explaining. The suite is 36 test projects plus a Composition project of 670 tests across 113 classes, and every test module spawns child host processes of its own. Run in one process on a 24-core machine, the whole suite takes 2 minutes 34 seconds. Split into the jobs the workflow runs, it takes 2 minutes 13 seconds. The 21 seconds are a side effect. The reason for the split is what happened to the tests that spawn the most processes: sharing a runner with the other 24 modules, they competed for the same cores and started timing out. The comment in the workflow records both the measurement and the flake it removed.
 
 <figure className="my-4">
   <img
@@ -83,23 +65,23 @@ The suite is 36 test projects plus a Composition project holding 670 tests acros
   </figcaption>
 </figure>
 
-The batch job deals the 36 projects round-robin across four shards by index mod 4, writing a shard solution filter at run time from `eThangAgent.Batch.slnf`. Each batch shard runs its tests with `--max-parallel-test-modules 2`. That number comes from the runner: a `windows-latest` runner has four cores, and every test module spawns child host processes of its own, so four modules on four cores is eight-way oversubscription. The shape that was measured was four modules on twenty-four cores, a load the tests were never designed for.
+Sharding answers a second problem: a runner has four cores, and the suite has 36 projects. One job would leave three cores idle, so the batch job puts a quarter of the projects on each of four runners. How many modules a runner can carry is tied to its core count, not chosen. Each module spawns a child host, so a module costs two processes: two modules fill a four-core runner, and four modules would be eight processes competing for four cores. The measured shape was four modules on a 24-core machine; running that on a four-core runner is a load the tests were never designed for, and it shows up as a different process-spawning test timing out each run.
 
-The Composition job splits its classes by initial letter: shard 1 takes B C D E I, shard 2 takes H S V, shard 3 takes A P T, shard 4 takes L M O R W. Storage runs as one job with no shard.
+The two halves of the suite are split differently because they are different. The 36 batch projects are interchangeable, so they are dealt round-robin by index. The Composition classes are not interchangeable, so they are partitioned by hand, by the class's initial letter, into four groups. Storage runs as a single job of its own.
 
-Every test command carries the same two flags. `--retry-failed-tests 2` retries a failed test twice, and a run that goes green on a retry names the flaky tests in its own summary, so a flake stays visible instead of turning the build red. `--hangdump --hangdump-timeout 5m --hangdump-type mini` writes a minidump and a log when a test host hangs, and the job uploads both as artifacts. Testhost lingering that only happens in CI has no local repro, so those files are the evidence.
+Two flags on every test command exist because tests fail for reasons that are not the code. `--retry-failed-tests 2` retries a failed test twice. A broken test fails all three times; a flaky one goes green on the retry and is named in the run's summary, so the flake stays visible without turning the build red. A hang dump writes a minidump and a log when a test host stops responding, because a failure that only happens on a CI runner has no local reproduction, and the dump is the only evidence there will be.
 
-## Coverage, property coverage, mutation
+## Would the tests notice
 
-Each test job collects its own cobertura report under `dotnet-coverage`, and the `coverage` job merges nine of them: four batch shards, four Composition shards, and Storage. It compares every production assembly against `coverage-baseline.json` and fails below it. The comment records why the reports are merged rather than collected once: the MTP coverage extension was tried first and reported 0% for assemblies whose tests had just passed.
+Coverage is the first answer to whether the tests check the code, and it is a weak one. A coverage report says a line ran during the test suite. It does not say any test looked at what the line did: a test that calls a function and asserts nothing still covers every line in it. The CI treats coverage as a floor anyway. The coverage job merges the reports from all nine test jobs and fails when any production assembly drops below its checked-in baseline. Then it adds two checks that coverage cannot fake.
 
-The `property-coverage` job runs only the tests tagged `Category=Property`, under coverage, and holds each invariant surface to `property-coverage-baseline.json`. The `mutation` job runs Stryker on seven domain projects (Capability, Conversation, Skill, Workflow, Model, State, and Agent), because coverage says a line ran and a mutant says a test would have noticed it.
+Mutation testing is the first. Stryker changes the domain code: it flips a comparison, removes a call, negates a condition. Then it runs the tests. If a test fails, the mutant was killed, which means the suite noticed the change. If every test still passes, the mutant survived, which means the suite runs that code without checking it. The mutation score is the share of mutants killed. It is a slower, harder-to-game measure than coverage, which is why it runs on seven domain projects rather than the whole solution, and why it behaves differently by event. On a pull request it is scoped to the files the branch changed and reports without failing the build, so the author can see what their new code does not check yet. On a push to master it mutates the whole project and fails below the project's minimum.
 
-Mutation is the one gate that behaves differently by event. On a pull request it is scoped to the files the branch changed, with `--since:origin/<base>`, and reports without gating. On a push to `master` it mutates the whole project and fails below the project's minimum in `mutation-baseline.json`.
+Property-based tests are the second. A normal test picks an input and asserts an output. A property test states an invariant, a rule that must hold for every input, and a generator produces hundreds of inputs trying to break it. The CI runs the property-tagged tests under coverage and holds each named invariant surface to its own baseline, so a property that stops being exercised fails the same way a coverage drop does.
 
-## The ratchet
+## The floor only goes up
 
-Three baselines are checked in: `coverage-baseline.json`, `property-coverage-baseline.json`, and `mutation-baseline.json`. On a push to `master`, the `ratchet` job downloads the baselines the gates produced, compares them with the checked-in files, and opens a pull request when any of them rose.
+Three baselines are checked in: `coverage-baseline.json`, `property-coverage-baseline.json`, and `mutation-baseline.json`. The gates fail a change that drops below them. On a push to master, a job called the ratchet takes the baselines the gates produced that run, compares them with the checked-in files, and opens a pull request when any of them rose. Merging it raises the floor for every future change. Nobody has to decide to make the gate stricter; it gets stricter whenever the suite gets better.
 
 <figure className="my-4">
   <img
@@ -115,35 +97,53 @@ Three baselines are checked in: `coverage-baseline.json`, `property-coverage-bas
   </figcaption>
 </figure>
 
-The mutation baseline follows a rule the other two do not: it rises to a whole number only when two consecutive master runs both reached it. The mutation job writes the score it measured, rounded down, as an artifact; the ratchet job downloads the previous successful run's scores and hands both sets to `eThangAgent.MutationGate`. A score one run reached alone never raises the gate.
+The mutation baseline has one rule the other two do not: it rises to a whole number only when two consecutive master runs both reached it. A single run above the floor can be a lucky sample, so one run raises nothing. The ratchet job downloads the previous successful run's scores to make that comparison, and the mutation gate raises the baseline only when both runs agree.
 
-Coverage and property coverage rise on a single run: the gate raises the baseline the run beat, and the ratchet job commits it. All three changes land in one pull request, titled `chore(ci): ratchet coverage and mutation baselines`.
+The raise arrives as a pull request rather than a commit to master because the automation's writes should be reviewable. Every change the CI makes to the repository is something a person can look at and undo: an approval, a pull request, or a tag.
 
-## The remaining gates
+## Is it safe to build from
 
-### Format
+Several gates ask whether the repository itself is safe to build from and ship out of. They exist because of what a CI workflow is: the highest-privilege code in the repository. The workflows hold the Cloudflare deploy token, the winget token, and a PAT, and they can push commits. A bug in the application is bad; a compromised workflow is worse, because it runs with the repository's credentials and can change what ships.
 
-`dotnet format --verify-no-changes --severity warn`. The build already enforces the analyzers as errors; this job verifies the formatting the build does not.
+zizmor audits the workflows themselves. It is a static analyzer for GitHub Actions, and it looks for the mistakes that turn a workflow into an attack surface: expressions interpolated into shell commands, permissions broader than the job needs, actions referenced by a moving tag instead of a commit, credentials left in the checkout for later steps to find. The workflow runs it twice on purpose. The first pass writes SARIF for GitHub's code scanning; the second runs in annotation mode and fails the check, because SARIF mode reports a finding without failing the step. Its online audits are off, because those query the GitHub API and fail without a token.
 
-### NuGet audit
+CodeQL is the static analysis for the application. It builds the solution, traces the build into a database, and runs queries for known classes of vulnerability against it, and the classes are chosen for this application: command injection, because the agent spawns processes; path traversal, because file access is confined to a workspace; SQL injection, because state lives in SQLite; unsafe deserialization, XXE, and SSRF, because it parses documents and fetches URLs. The security-extended query set is larger than the default. It runs on every push and pull request, and weekly on a schedule, because a new query can find an old bug.
 
-`dotnet package list --vulnerable --include-transitive --format json`, with the JSON parsed, because the command exits 0 even when it reports a finding. The job also builds every project outside the solution. GitHub's dependency-submission workflow restores every project in the repository, including the probes and stubs the solution does not carry, so a package conflict in one of those would fail there and nowhere else.
+The NuGet audit asks a narrower question: does the dependency graph contain a package with a known vulnerability, direct or transitive? Transitive matters more than direct, because nobody chose those packages. The audit parses the command's JSON output, because the command exits successfully even when it reports a finding. It also builds every project outside the solution. GitHub's dependency-submission workflow restores every project in the repository, including the probes and stubs the solution does not carry, so a package conflict in one of those would fail there and nowhere else.
 
-### zizmor
+Format is the smallest gate. The compiler and the analyzers are errors in this repository; the formatting they do not check is verified in its own job, so a diff stays about behaviour instead of whitespace.
 
-The workflows are the highest-privilege code in the repository: they hold the Cloudflare deploy token, the winget token, and a PAT, and they can push commits. zizmor audits them twice. The first pass writes SARIF for code scanning; the second runs in annotation mode and fails the check on any finding, because SARIF mode suppresses zizmor's non-zero exit code. The online audits are off because they query the GitHub API and fail without a token.
+MegaLinter runs a long list of linters in one job. It reports and never fixes: the checkout persists no credentials, so a fix commit could not be pushed, and a bot that rewrites your branch is itself a supply-chain risk. The repository's configuration disables the linters that do not fit a C# codebase and the ones whose job another gate already does better.
 
-### Version bump
+Scorecard is the one gate that looks at the repository's settings rather than its code. The Open Source Security Foundation is the Linux Foundation project that stewards open-source security standards, and Scorecard is its automated checklist of the practices that make a project's supply chain trustworthy: whether branches are protected, whether changes are reviewed, whether dependencies are pinned, how much permission workflows hold. It scores each check and publishes the result. It runs weekly, on a push to master, and whenever branch protection changes, because a repository's posture changes when its settings change, not only when its code does.
 
-On a pull request, a change that touches `src/` has to raise `<Version>` in `Directory.Build.props`, and the new version has to be higher than the base branch's: two branches that bump to the same version would ship one release. A pull request that does not touch `src/` needs no bump.
+## Two lanes
 
-### Build site
+<figure className="my-4">
+  <img
+    src="/images/blog/the-ci-of-ethang-agent/two-lanes.svg"
+    alt="Two vertical lanes. A pull request runs the tests and gates, the approve job waits for every check run and approves when all are green, and the maintainer merges. A push to master runs the same tests, mutation runs the full project, the ratchet commits a raised baseline as a pull request, the tag job pushes the version tag with a GitHub App token, the release workflow runs off that tag, and the site deploys to Cloudflare"
+    width="1200"
+    height="760"
+    loading="lazy"
+    className="w-full rounded-lg object-cover"
+  />
+  <figcaption className="text-xs text-night-owl-muted text-center mt-1">
+    The pull-request lane gates the merge; the master lane gates the release.
+  </figcaption>
+</figure>
 
-pnpm installs the site, typechecks it, and builds it. On a push to a trunk branch the same job deploys the built assets to Cloudflare.
+A pull request and a push to master run the same tests. The difference is what the results are allowed to do.
 
-## The tag and the release
+On a pull request, the run ends with a job called approve. It waits for the run's own jobs and then for every other check run on the commit, because MegaLinter and CodeQL are separate workflows and may still be going. If every one of them passed, it records an approving review as `github-actions[bot]`. GitHub does not let an author approve their own pull request, and this repository has one author, so the green-check approval has to come from somewhere else. If any check failed, the bot refuses. If the pull request was opened by the workflow itself, the bot skips it, because that one is the maintainer's to review.
 
-Cutting a release is a version bump and nothing else. On a push to `master`, the `tag` job reads `<Version>` from `Directory.Build.props` and checks whether `v<Version>` already exists. If it does not, the job waits for every other check run on the commit and pushes an annotated tag. A commit whose bump failed its checks is tagged by the next green push to `master`.
+The merge stays with a person, and the reason is a GitHub rule that shapes several things in this CI: a push made with the workflow token starts no workflow run. If the bot merged, the merge commit would land on master and none of the push-triggered jobs, the ratchet, the tag, or the deploy, would ever run on it. So the bot approves and a person merges.
+
+A pull request that touches `src/` must also raise `<Version>` in `Directory.Build.props`, to a version higher than the base branch's. The version is the release trigger. A change that ships without its own version would ride along in the next one, and two branches that bump to the same version would ship one release between them.
+
+On a push to master, the ratchet raises the baselines and the tag job cuts the release. The tag job reads the version, checks whether `v<Version>` already exists, and if it does not, waits for every other check run on the commit and pushes an annotated tag. A workflow cannot depend on another workflow's jobs, so the tag itself is the gate: `release.yml` triggers on the tag. The tag is pushed with a GitHub App token rather than the workflow token, for the same reason the merge stays with a person. A workflow-token push starts no run, so a tag pushed with it would never start the release. The job mints a short-lived token from the app's client ID and private key and uses it for that one push.
+
+## What ships
 
 <figure className="my-4">
   <img
@@ -159,10 +159,16 @@ Cutting a release is a version bump and nothing else. On a push to `master`, the
   </figcaption>
 </figure>
 
-The tag is pushed with a GitHub App token rather than the workflow token, for the same reason the merge stays with a person: a push made with the workflow token starts no workflow run, and the release workflow runs off the tag push. The job mints a short-lived token from the app's client ID and private key with `contents: write`.
+`release.yml` turns the tag into a release, and most of what it does follows from one fact: the archive is extracted and run with the user's own privileges, so what is inside it and where it came from have to travel with it.
 
-`release.yml` runs on `windows-latest`. It publishes a self-contained `win-x64` build, packs the archive and the winget manifests with a small release tool that refuses a tag disagreeing with `<Version>`, generates a CycloneDX SBOM of the publish directory, and attests the archive's build provenance. The release carries the zip, its SHA-256, and the SBOM; the provenance bundle is copied onto the release as well, so it can be verified offline with `gh attestation verify`. The winget submission runs only when `WINGET_TOKEN` is set.
+The build is self-contained. The archive carries its own .NET runtime, so installing it never depends on what the machine already has. The pack step refuses a tag that disagrees with `<Version>`, so the assemblies, the archive name, and the winget manifest cannot carry different versions.
 
-## What writes back
+Then two documents travel with the archive. The SBOM, a software bill of materials in the CycloneDX format, is a machine-readable inventory of every component in the build, with versions and identifiers. Its value shows up later: when a vulnerability is announced in a dependency, an SBOM answers which releases contain it without rebuilding anything. The provenance attestation answers a different question: was this archive built by this repository's CI, from this commit, by this run? GitHub signs a statement that binds the archive's digest to the workflow, the repository, the commit, and the run that produced it. The attestation lives in GitHub's attestation store, and a copy of the bundle is attached to the release, so anyone can check it offline with `gh attestation verify`. A user who downloads the zip can confirm it came from the repository's CI and not from someone's laptop.
 
-Three jobs write to the repository rather than only reporting: `approve` records an approval, `ratchet` commits raised baselines and opens a pull request, and `tag` pushes the release tag. Every write the workflow makes is a review, a pull request, or a tag that a person can see and undo.
+The release carries the zip, its SHA-256, and the SBOM. The winget submission, the Windows package manager's manifest that lets the app be installed with `winget install`, runs only when the repository has a `WINGET_TOKEN`; the first submission is a manual pull request built from the manifest artifact.
+
+## Why so much
+
+Every gate here is cheap next to the failure it prevents. A mutation run is the slowest job in the workflow; a release of a desktop agent that runs with the user's privileges and does something it was not supposed to is not a thing you can recall. Scorecard runs once a week; a workflow with a leaked token is a repository someone else can push to. The checks are also layered so that no single one is asked to be everything: the tests say the code works, coverage and mutation say whether the tests would notice, the ratchet says whether the floor is rising, the audits say whether it is safe to build and ship, and the release jobs say what actually left the building.
+
+The last reason explains the shape most of all. This repository has one maintainer, so every job here is the second reader a larger team would have had. And the three jobs that write back to the repository write in the only forms a person can review: an approval, a pull request, a tag.
