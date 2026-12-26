@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="tl-title tl-desc" font-family="Inter, sans-serif">
+  <title id="tl-title">Two lanes: a pull request and a push to master</title>
+  <desc id="tl-desc">Two vertical lanes. The left lane is a pull request: the same three test jobs run, the gates run with mutation scoped to the changed files and the version bump checked, the approve job waits for every check run and approves when all are green, and the maintainer merges. The right lane is a push to master: the same tests run, mutation runs the full project and fails below the minimum, the ratchet commits a raised baseline as a pull request, the tag job pushes the version tag with a GitHub App token, the release workflow runs off that tag push, and the site deploys to Cloudflare.</desc>
+  <defs>
+    <linearGradient id="tl-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <marker id="tl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7dd3fc"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="760" fill="url(#tl-bg)"/>
+
+  <text x="60" y="54" fill="#e6edf7" font-size="24" font-weight="700">Two lanes: a pull request and a push to master</text>
+  <text x="60" y="80" fill="#9fb0cc" font-size="14">The same tests run on both. What differs is what gates, what writes back, and what ships.</text>
+
+  <!-- lane headers -->
+  <rect x="60" y="104" width="520" height="48" rx="10" fill="#16233c" stroke="#e879f9" stroke-width="2"/>
+  <text x="84" y="134" fill="#f0abfc" font-size="14" font-weight="700" letter-spacing="2">PULL REQUEST</text>
+  <text x="556" y="134" fill="#9fb0cc" font-size="13" text-anchor="end">the merge gate</text>
+
+  <rect x="620" y="104" width="520" height="48" rx="10" fill="#1a2740" stroke="#f7b267" stroke-width="2"/>
+  <text x="644" y="134" fill="#ffd9a0" font-size="14" font-weight="700" letter-spacing="2">PUSH → MASTER</text>
+  <text x="1116" y="134" fill="#c9a878" font-size="13" text-anchor="end">the release gate</text>
+
+  <!-- card 1: tests -->
+  <rect x="60" y="170" width="520" height="110" rx="10" fill="#16233c" stroke="#38bdf8" stroke-width="2"/>
+  <text x="84" y="198" fill="#7dd3fc" font-size="13" font-weight="700" letter-spacing="2">TESTS</text>
+  <text x="84" y="226" fill="#e6edf7" font-size="14">batch ×4 · composition ×4 · storage</text>
+  <text x="84" y="250" fill="#9fb0cc" font-size="13">each job collects its own cobertura report</text>
+  <text x="84" y="268" fill="#6f809c" font-size="12">--retry-failed-tests 2 · hangdump at 5m</text>
+
+  <rect x="620" y="170" width="520" height="110" rx="10" fill="#16233c" stroke="#38bdf8" stroke-width="2"/>
+  <text x="644" y="198" fill="#7dd3fc" font-size="13" font-weight="700" letter-spacing="2">TESTS</text>
+  <text x="644" y="226" fill="#e6edf7" font-size="14">batch ×4 · composition ×4 · storage</text>
+  <text x="644" y="250" fill="#9fb0cc" font-size="13">each job collects its own cobertura report</text>
+  <text x="644" y="268" fill="#6f809c" font-size="12">--retry-failed-tests 2 · hangdump at 5m</text>
+
+  <!-- card 2: gates -->
+  <rect x="60" y="296" width="520" height="124" rx="10" fill="#16233c" stroke="#5eead4" stroke-width="2"/>
+  <text x="84" y="324" fill="#5eead4" font-size="13" font-weight="700" letter-spacing="2">GATES</text>
+  <text x="84" y="352" fill="#e6edf7" font-size="14">coverage · property coverage · format · nuget · zizmor · build-site</text>
+  <text x="84" y="376" fill="#9fb0cc" font-size="13">mutation: scoped to the branch's changed files, reports without gating</text>
+  <text x="84" y="400" fill="#9fb0cc" font-size="13">version bump: a src/ change needs a higher &lt;Version&gt;</text>
+
+  <rect x="620" y="296" width="520" height="124" rx="10" fill="#16233c" stroke="#5eead4" stroke-width="2"/>
+  <text x="644" y="324" fill="#5eead4" font-size="13" font-weight="700" letter-spacing="2">GATES</text>
+  <text x="644" y="352" fill="#e6edf7" font-size="14">coverage · property coverage · format · nuget · zizmor · build-site</text>
+  <text x="644" y="376" fill="#9fb0cc" font-size="13">mutation: the full project, fails below the project's minimum</text>
+  <text x="644" y="400" fill="#9fb0cc" font-size="13">version bump: not run — a PR-only check</text>
+
+  <!-- card 3: write-back -->
+  <rect x="60" y="436" width="520" height="124" rx="10" fill="#16233c" stroke="#e879f9" stroke-width="2"/>
+  <text x="84" y="464" fill="#f0abfc" font-size="13" font-weight="700" letter-spacing="2">WRITE-BACK</text>
+  <text x="84" y="492" fill="#e6edf7" font-size="14">approve — waits for every check run, MegaLinter and CodeQL included</text>
+  <text x="84" y="516" fill="#9fb0cc" font-size="13">approves when all are green; refuses if any failed</text>
+  <text x="84" y="540" fill="#6f809c" font-size="12">a branch behind its base is updated so the next run approves the new head</text>
+
+  <rect x="620" y="436" width="520" height="124" rx="10" fill="#1a2740" stroke="#f7b267" stroke-width="2"/>
+  <text x="644" y="464" fill="#ffd9a0" font-size="13" font-weight="700" letter-spacing="2">WRITE-BACK</text>
+  <text x="644" y="492" fill="#e6edf7" font-size="14">ratchet — commits a raised baseline and opens a PR</text>
+  <text x="644" y="516" fill="#ffd9a0" font-size="13">tag — pushes v&lt;Version&gt; with a GitHub App token</text>
+  <text x="644" y="540" fill="#c9a878" font-size="12">a workflow-token push would start no run, so the tag uses an App token</text>
+
+  <!-- card 4: outcome -->
+  <rect x="60" y="576" width="520" height="108" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="84" y="604" fill="#8fa0bd" font-size="13" font-weight="700" letter-spacing="2">OUTCOME</text>
+  <text x="84" y="632" fill="#e6edf7" font-size="14">the maintainer merges — CODEOWNERS puts the approval on every PR</text>
+  <text x="84" y="656" fill="#9fb0cc" font-size="13">the merge lands on master and the master lane runs on that commit</text>
+
+  <rect x="620" y="576" width="520" height="108" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="644" y="604" fill="#8fa0bd" font-size="13" font-weight="700" letter-spacing="2">OUTCOME</text>
+  <text x="644" y="632" fill="#e6edf7" font-size="14">release.yml runs off the tag push</text>
+  <text x="644" y="656" fill="#9fb0cc" font-size="13">build-site deploys dist/ to Cloudflare</text>
+
+  <!-- lane arrows -->
+  <line x1="320" y1="280" x2="320" y2="292" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
+  <line x1="320" y1="420" x2="320" y2="432" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
+  <line x1="320" y1="560" x2="320" y2="572" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
+  <line x1="880" y1="280" x2="880" y2="292" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
+  <line x1="880" y1="420" x2="880" y2="432" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
+  <line x1="880" y1="560" x2="880" y2="572" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
+
+  <line x1="60" y1="704" x2="1140" y2="704" stroke="#22314e" stroke-width="1" stroke-dasharray="6 5"/>
+  <text x="60" y="732" fill="#8fa0bd" font-size="13">A push made with the workflow token starts no workflow run — that is why the tag uses an App token, and why the merge stays with a person.</text>
+</svg>

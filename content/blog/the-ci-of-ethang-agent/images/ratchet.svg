@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" role="img" aria-labelledby="rt-title rt-desc" font-family="Inter, sans-serif">
+  <title id="rt-title">The ratchet: a mutation baseline rises only after two consecutive master runs both reached it</title>
+  <desc id="rt-desc">A step chart over eight master runs. The measured mutation scores are 81, 82, 83, 83, 84, 84, 85, 85. The checked-in baseline starts at 80, becomes 81 after run 2, 82 after run 3, 83 after run 4, 84 after run 6, and 85 after run 8. A single run above the baseline raises nothing; the raise happens only when two consecutive runs both reach a number, and the ratchet job commits it as a pull request.</desc>
+  <defs>
+    <linearGradient id="rt-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="540" fill="url(#rt-bg)"/>
+
+  <text x="60" y="54" fill="#e6edf7" font-size="24" font-weight="700">The ratchet: two runs to raise the floor</text>
+  <text x="60" y="80" fill="#9fb0cc" font-size="14">A mutation baseline rises to a whole number only after two consecutive master runs both reached it.</text>
+
+  <line x1="140" y1="350" x2="1100" y2="350" stroke="#1c2a45" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="128" y="354" fill="#6f809c" font-size="12" text-anchor="end">80</text>
+  <line x1="140" y1="300" x2="1100" y2="300" stroke="#1c2a45" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="128" y="304" fill="#6f809c" font-size="12" text-anchor="end">81</text>
+  <line x1="140" y1="250" x2="1100" y2="250" stroke="#1c2a45" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="128" y="254" fill="#6f809c" font-size="12" text-anchor="end">82</text>
+  <line x1="140" y1="200" x2="1100" y2="200" stroke="#1c2a45" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="128" y="204" fill="#6f809c" font-size="12" text-anchor="end">83</text>
+  <line x1="140" y1="150" x2="1100" y2="150" stroke="#1c2a45" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="128" y="154" fill="#6f809c" font-size="12" text-anchor="end">84</text>
+  <line x1="140" y1="100" x2="1100" y2="100" stroke="#1c2a45" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="128" y="104" fill="#6f809c" font-size="12" text-anchor="end">85</text>
+  <line x1="140" y1="90" x2="140" y2="400" stroke="#22314e" stroke-width="1"/>
+  <line x1="140" y1="400" x2="1100" y2="400" stroke="#22314e" stroke-width="1"/>
+
+  <text x="200" y="424" fill="#6f809c" font-size="12" text-anchor="middle">1</text>
+  <text x="320" y="424" fill="#6f809c" font-size="12" text-anchor="middle">2</text>
+  <text x="440" y="424" fill="#6f809c" font-size="12" text-anchor="middle">3</text>
+  <text x="560" y="424" fill="#6f809c" font-size="12" text-anchor="middle">4</text>
+  <text x="680" y="424" fill="#6f809c" font-size="12" text-anchor="middle">5</text>
+  <text x="800" y="424" fill="#6f809c" font-size="12" text-anchor="middle">6</text>
+  <text x="920" y="424" fill="#6f809c" font-size="12" text-anchor="middle">7</text>
+  <text x="1040" y="424" fill="#6f809c" font-size="12" text-anchor="middle">8</text>
+  <text x="1100" y="448" fill="#6f809c" font-size="12" text-anchor="end">master run</text>
+
+  <path d="M 140 350 H 320 V 300 H 440 V 250 H 560 V 200 H 800 V 150 H 1040 V 100 H 1100" fill="none" stroke="#f7b267" stroke-width="3"/>
+  <text x="328" y="292" fill="#ffd9a0" font-size="12">81</text>
+  <text x="448" y="242" fill="#ffd9a0" font-size="12">82</text>
+  <text x="568" y="192" fill="#ffd9a0" font-size="12">83</text>
+  <text x="808" y="142" fill="#ffd9a0" font-size="12">84</text>
+  <text x="1048" y="92" fill="#ffd9a0" font-size="12">85</text>
+  <circle cx="200" cy="300" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="320" cy="250" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="440" cy="200" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="560" cy="200" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="680" cy="150" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="800" cy="150" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="920" cy="100" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <circle cx="1040" cy="100" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <line x1="160" y1="112" x2="204" y2="112" stroke="#f7b267" stroke-width="3"/>
+  <text x="214" y="116" fill="#ffd9a0" font-size="13">checked-in baseline</text>
+  <circle cx="182" cy="136" r="6" fill="#38bdf8" stroke="#0b1020" stroke-width="2"/>
+  <text x="214" y="140" fill="#bae6fd" font-size="13">measured score</text>
+  <text x="160" y="332" fill="#6f809c" font-size="12">run 1 alone raises nothing</text>
+
+  <line x1="60" y1="466" x2="1140" y2="466" stroke="#22314e" stroke-width="1" stroke-dasharray="6 5"/>
+  <text x="60" y="490" fill="#9fb0cc" font-size="13">Runs 1 and 2 both reach 81 → the baseline becomes 81 and the ratchet job opens a pull request to commit it. Runs 5 and 6 both reach 84 → 84.</text>
+  <text x="60" y="512" fill="#9fb0cc" font-size="13">Coverage and property coverage raise on a single run; the same ratchet job commits all three baselines in one pull request.</text>
+  <text x="60" y="532" fill="#6f809c" font-size="12">A score one run reached alone never raises the gate.</text>
+</svg>

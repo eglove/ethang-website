@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-labelledby="rc-title rc-desc" font-family="Inter, sans-serif">
+  <title id="rc-title">From a version bump to a release: the tag job and the release workflow</title>
+  <desc id="rc-desc">A version bump checked on the pull request feeds the tag job on master, which waits for every check run and mints a GitHub App token before pushing the tag. The tag push starts the release workflow, which publishes a self-contained win-x64 build, packs the archive and winget manifests, generates a CycloneDX SBOM, attests build provenance, creates the release, attaches the provenance bundle, and submits the winget update when a token is present.</desc>
+  <defs>
+    <linearGradient id="rc-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+    <marker id="rc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7dd3fc"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="480" fill="url(#rc-bg)"/>
+
+  <text x="60" y="54" fill="#e6edf7" font-size="24" font-weight="700">From a version bump to a release</text>
+  <text x="60" y="80" fill="#9fb0cc" font-size="14">A bump to &lt;Version&gt; is the release trigger. The tag job turns it into a tag; release.yml turns the tag into a release.</text>
+
+  <!-- row 1 -->
+  <rect x="60" y="110" width="260" height="84" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="80" y="140" fill="#e6edf7" font-size="15" font-weight="600">Version bump</text>
+  <text x="80" y="164" fill="#9fb0cc" font-size="13">src/ changed → &lt;Version&gt; rises</text>
+  <text x="80" y="182" fill="#6f809c" font-size="12">checked on the pull request</text>
+  <line x1="320" y1="152" x2="346" y2="152" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="350" y="110" width="300" height="84" rx="10" fill="#1a2740" stroke="#f7b267" stroke-width="2"/>
+  <text x="370" y="140" fill="#ffd9a0" font-size="15" font-weight="600">Tag job (master)</text>
+  <text x="370" y="164" fill="#c9a878" font-size="13">waits for every check run</text>
+  <text x="370" y="182" fill="#c9a878" font-size="12">mints a GitHub App token</text>
+  <line x1="650" y1="152" x2="676" y2="152" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="680" y="110" width="460" height="84" rx="10" fill="#1a2740" stroke="#f7b267" stroke-width="2"/>
+  <text x="700" y="140" fill="#ffd9a0" font-size="15" font-weight="600">Tag push v&lt;Version&gt;</text>
+  <text x="700" y="164" fill="#c9a878" font-size="13">the tag is the gate: a workflow cannot depend on another workflow's jobs</text>
+  <text x="700" y="182" fill="#c9a878" font-size="12">a workflow-token push would start no run, so the tag uses an App token</text>
+
+  <!-- rail into release.yml -->
+  <line x1="910" y1="194" x2="910" y2="224" stroke="#7dd3fc" stroke-width="2"/>
+  <line x1="130" y1="224" x2="910" y2="224" stroke="#7dd3fc" stroke-width="2"/>
+  <line x1="130" y1="224" x2="130" y2="246" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <text x="1140" y="214" fill="#8fa0bd" font-size="12" text-anchor="end">release.yml — windows-latest · timeout 20 min</text>
+
+  <!-- row 2 -->
+  <rect x="60" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="74" y="282" fill="#e6edf7" font-size="14" font-weight="600">Publish</text>
+  <text x="74" y="310" fill="#9fb0cc" font-size="12">self-contained</text>
+  <text x="74" y="332" fill="#6f809c" font-size="12">win-x64</text>
+  <line x1="200" y1="302" x2="212" y2="302" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="216" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="230" y="282" fill="#e6edf7" font-size="14" font-weight="600">Pack</text>
+  <text x="230" y="310" fill="#9fb0cc" font-size="12">archive +</text>
+  <text x="230" y="332" fill="#6f809c" font-size="12">winget manifests</text>
+  <line x1="356" y1="302" x2="368" y2="302" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="372" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="386" y="282" fill="#e6edf7" font-size="14" font-weight="600">SBOM</text>
+  <text x="386" y="310" fill="#9fb0cc" font-size="12">CycloneDX</text>
+  <text x="386" y="332" fill="#6f809c" font-size="12">publish dir</text>
+  <line x1="512" y1="302" x2="524" y2="302" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="528" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="542" y="282" fill="#e6edf7" font-size="14" font-weight="600">Attest</text>
+  <text x="542" y="310" fill="#9fb0cc" font-size="12">provenance</text>
+  <text x="542" y="332" fill="#6f809c" font-size="12">run + commit</text>
+  <line x1="668" y1="302" x2="680" y2="302" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="684" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="698" y="282" fill="#e6edf7" font-size="14" font-weight="600">Release</text>
+  <text x="698" y="310" fill="#9fb0cc" font-size="12">zip · sha256</text>
+  <text x="698" y="332" fill="#6f809c" font-size="12">sbom · notes</text>
+  <line x1="824" y1="302" x2="836" y2="302" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="840" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="854" y="282" fill="#e6edf7" font-size="14" font-weight="600">Provenance</text>
+  <text x="854" y="310" fill="#9fb0cc" font-size="12">bundle attached</text>
+  <text x="854" y="332" fill="#6f809c" font-size="12">to the release</text>
+  <line x1="980" y1="302" x2="992" y2="302" stroke="#7dd3fc" stroke-width="2" marker-end="url(#rc-arrow)"/>
+  <rect x="996" y="250" width="140" height="104" rx="10" fill="#16233c" stroke="#2b3d61"/>
+  <text x="1010" y="282" fill="#e6edf7" font-size="14" font-weight="600">winget</text>
+  <text x="1010" y="310" fill="#9fb0cc" font-size="12">wingetcreate</text>
+  <text x="1010" y="332" fill="#6f809c" font-size="12">update, if token</text>
+
+  <line x1="60" y1="390" x2="1140" y2="390" stroke="#22314e" stroke-width="1" stroke-dasharray="6 5"/>
+  <text x="60" y="414" fill="#9fb0cc" font-size="13">The pack step refuses a tag that disagrees with &lt;Version&gt;, so the assemblies, the archive name, and the winget manifest cannot carry different versions.</text>
+  <text x="60" y="436" fill="#9fb0cc" font-size="13">The archive is extracted and run with the user's own privileges, so what is inside it and where it came from travel with it: the SBOM names the contents, the attestation binds them to the run.</text>
+  <text x="60" y="458" fill="#6f809c" font-size="12">The winget submission runs only when WINGET_TOKEN is set; the first submission is a manual pull request built from the manifests artifact.</text>
+</svg>
