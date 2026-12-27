@@ -60,7 +60,7 @@ The site is held to perfect Lighthouse scores and zero axe violations, checked
 over every generated route rather than a sample.
 
 ```sh
-python quality/audit.py                 # build, serve, audit all 46 routes
+python quality/audit.py                 # build, serve, audit every route
 python quality/audit.py --skip-build    # audit the existing dist/
 python quality/audit.py --only axe      # one tool
 python quality/audit.py --routes /,/blog
