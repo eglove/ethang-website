@@ -20,11 +20,15 @@ noise. See `MARGINAL`.
 """
 
 import argparse
+import io
 import json
+import re
 import shutil
 import subprocess
 import sys
 import time
+import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -51,12 +55,156 @@ AXE_TAGS = 'wcag2a,wcag2aa,wcag21a,wcag21aa,wcag22aa'
 CHROME_FLAGS = '--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage'
 AXE_CHROME_OPTIONS = 'headless=new,no-sandbox,disable-gpu'
 
+# Chrome for Testing publishes a chromedriver for every Chrome milestone, which
+# is what lets the audit find a driver that matches the installed browser.
+CHROME_FOR_TESTING_INDEX = (
+    'https://googlechromelabs.github.io/chrome-for-testing/'
+    'known-good-versions-with-downloads.json')
+DRIVER_CACHE = ROOT / 'quality' / '.cache' / 'chromedriver'
+
 
 def require(name):
     path = shutil.which(name)
     if not path:
         sys.exit('audit: %s is not on PATH' % name)
     return path
+
+def parse_major(version):
+    """The leading integer of a dotted version string, or None."""
+    match = re.search(r'(\d+)\.', version or '')
+    return int(match.group(1)) if match else None
+
+
+def version_key(version):
+    """A tuple of the integers in a dotted version string, for ordering."""
+    return tuple(int(part) for part in version.split('.') if part.isdigit())
+
+
+def chromedriver_version(exe):
+    """The version reported by `<exe> --version`, or None."""
+    try:
+        proc = subprocess.run([str(exe), '--version'],
+                              capture_output=True, text=True, timeout=30)
+    except OSError:
+        return None
+    match = re.search(r'ChromeDriver\s+(\d+\.\d+\.\d+\.\d+)', proc.stdout)
+    return match.group(1) if match else None
+
+
+def chrome_version():
+    """The installed Chrome's version, e.g. '159.0.8154.113', or None.
+
+    Chrome keeps each version in its own directory under Application, so the
+    newest directory name is the version that will run. Reading it needs no
+    file-version API and works the same way whether Chrome came from winget or
+    from Google's own installer.
+    """
+    versions = []
+    for base in (Path(r'C:\Program Files\Google\Chrome\Application'),
+                 Path(r'C:\Program Files (x86)\Google\Chrome\Application')):
+        if not base.is_dir():
+            continue
+        for entry in base.iterdir():
+            if entry.is_dir() and re.fullmatch(r'\d+\.\d+\.\d+\.\d+', entry.name):
+                versions.append(entry.name)
+    if not versions:
+        return None
+    return max(versions, key=version_key)
+
+
+def pick_driver_version(known_good, chrome):
+    """The win64 chromedriver URL matching Chrome, or None.
+
+    Prefer the exact Chrome build; otherwise the newest build in the same
+    milestone, because chromedriver checks the major version and nothing else.
+    """
+    want = parse_major(chrome)
+    if want is None:
+        return None
+    best = None
+    for entry in known_good.get('versions', []):
+        version = entry.get('version', '')
+        if parse_major(version) != want:
+            continue
+        url = None
+        for download in entry.get('downloads', {}).get('chromedriver', []):
+            if download.get('platform') == 'win64':
+                url = download.get('url')
+        if not url:
+            continue
+        if version == chrome:
+            return url
+        if best is None or version_key(version) > version_key(best[0]):
+            best = (version, url)
+    return best[1] if best else None
+
+
+def fetch_chromedriver(chrome):
+    """Download the matching chromedriver into the cache and return its path."""
+    target = DRIVER_CACHE / str(parse_major(chrome)) / 'chromedriver.exe'
+    if target.exists():
+        return str(target)
+    try:
+        with urllib.request.urlopen(CHROME_FOR_TESTING_INDEX, timeout=30) as response:
+            known_good = json.load(response)
+    except Exception as exc:
+        sys.exit('audit: no chromedriver matches Chrome %s and the Chrome for '
+                 'Testing index could not be read: %s' % (chrome, exc))
+    url = pick_driver_version(known_good, chrome)
+    if not url:
+        sys.exit('audit: Chrome for Testing lists no win64 chromedriver for '
+                 'Chrome %s' % chrome)
+    try:
+        with urllib.request.urlopen(url, timeout=120) as response:
+            archive = response.read()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+            for member in bundle.namelist():
+                if member.endswith('chromedriver.exe'):
+                    target.write_bytes(bundle.read(member))
+                    break
+            else:
+                sys.exit('audit: %s contains no chromedriver.exe' % url)
+    except SystemExit:
+        raise
+    except Exception as exc:
+        sys.exit('audit: could not download chromedriver %s: %s' % (url, exc))
+    return str(target)
+
+
+def resolve_chromedriver(preferred=None):
+    """A chromedriver whose major version matches the installed Chrome.
+
+    The driver on PATH belongs to whichever package manager installed it and
+    tracks the newest stable Chrome, while Chrome updates on its own schedule.
+    When the two drift, chromedriver refuses the session with a version error,
+    so the matching driver is chosen here: the one on PATH if it matches, a
+    cached download if there is one, and otherwise a fresh download from Chrome
+    for Testing.
+    """
+    chrome = chrome_version()
+    candidates = []
+    if preferred:
+        candidates.append(Path(preferred))
+    on_path = shutil.which('chromedriver')
+    if on_path:
+        candidates.append(Path(on_path))
+    if chrome is None:
+        if candidates:
+            return str(candidates[0])
+        sys.exit('audit: chromedriver is not on PATH')
+    want = parse_major(chrome)
+    for candidate in candidates:
+        if candidate.exists() and parse_major(chromedriver_version(str(candidate)) or '') == want:
+            return str(candidate)
+    cached = DRIVER_CACHE / str(want) / 'chromedriver.exe'
+    if cached.exists():
+        print('chromedriver: PATH driver does not match Chrome %s; using cached %s'
+              % (chrome, cached), flush=True)
+        return str(cached)
+    print('chromedriver: PATH driver does not match Chrome %s; downloading the '
+          'matching driver' % chrome, flush=True)
+    return fetch_chromedriver(chrome)
 
 
 def fmt_score(score):
@@ -299,6 +447,8 @@ def main():
                     help='also fail when axe cannot determine a result')
     ap.add_argument('--no-retry', action='store_true',
                     help='fail on a marginal score instead of re-measuring it')
+    ap.add_argument('--chromedriver-path', default=None,
+                    help='use this chromedriver if it matches the installed Chrome')
     args = ap.parse_args()
 
     if not args.skip_build:
@@ -316,7 +466,7 @@ def main():
     if not routes:
         sys.exit('audit: no routes to audit')
 
-    driver = require('chromedriver')
+    driver = resolve_chromedriver(args.chromedriver_path)
     REPORTS.mkdir(parents=True, exist_ok=True)
     started = time.time()
 

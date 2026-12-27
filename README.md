@@ -85,6 +85,15 @@ python quality/test_audit.py            # the retry rule, without a browser
 python quality/audit.py --no-retry      # fail on the first reading
 ```
 
+axe drives Chrome through chromedriver, and chromedriver refuses a browser whose
+major version differs. The driver on PATH comes from whichever package manager
+installed it and tracks the newest stable Chrome, while Chrome updates on its own
+schedule, so the two drift apart. `quality/audit.py` therefore reads the installed
+Chrome's version and uses a driver that matches it: the one on PATH if it fits, a
+cached download under `quality/.cache/` (ignored by git) if there is one, and
+otherwise a fresh download from Chrome for Testing. `--chromedriver-path` names a
+driver to prefer.
+
 `quality/serve.py` serves `dist/` the way Cloudflare does - trailing-slash
 redirects, the generated 404, gzip, and long cache lifetimes on assets - because
 auditing a bare file server measures things the deployed site never pays for.

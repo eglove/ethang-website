@@ -12,6 +12,8 @@ measurement so the retry can be observed rather than inferred.
 """
 
 import sys
+import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -118,6 +120,105 @@ class LighthousePhase(unittest.TestCase):
         self.assertEqual(failures, [])
         self.assertEqual(flaky, [])
 
+
+class DriverResolution(unittest.TestCase):
+    """The driver is chosen to match the installed Chrome, not the PATH.
+
+    winget installs chromedriver from the newest stable Chrome while Chrome
+    itself updates on its own schedule, so the two drift apart and
+    chromedriver refuses the session. These cases pin the choice: a driver
+    that matches is used, a mismatched one is replaced from the cache or
+    downloaded, and nothing is fetched when the PATH driver already fits.
+    """
+
+    def setUp(self):
+        self._saved = {name: getattr(audit, name) for name in (
+            'chrome_version', 'chromedriver_version', 'shutil', 'DRIVER_CACHE',
+            'fetch_chromedriver')}
+        self._tmp = tempfile.TemporaryDirectory()
+        self._cache = Path(self._tmp.name) / 'cache'
+        self._exe = Path(self._tmp.name) / 'chromedriver.exe'
+        self._exe.write_bytes(b'')
+        audit.DRIVER_CACHE = self._cache
+        audit.fetch_chromedriver = lambda chrome: self.fail('downloaded')
+
+    def tearDown(self):
+        for name, value in self._saved.items():
+            setattr(audit, name, value)
+        self._tmp.cleanup()
+
+    def _path_driver(self, version):
+        audit.shutil = types.SimpleNamespace(which=lambda name: str(self._exe))
+        audit.chromedriver_version = lambda exe: version
+
+    def test_parse_major_reads_the_leading_integer(self):
+        self.assertEqual(audit.parse_major('159.0.8154.113'), 159)
+        self.assertEqual(audit.parse_major('ChromeDriver 160.0.8195.19'), 160)
+        self.assertIsNone(audit.parse_major(''))
+        self.assertIsNone(audit.parse_major(None))
+
+    def test_pick_driver_version_prefers_the_exact_build(self):
+        known_good = {'versions': [
+            {'version': '159.0.8154.112', 'downloads': {'chromedriver': [
+                {'platform': 'win64', 'url': 'https://x/159.112.zip'}]}},
+            {'version': '159.0.8154.113', 'downloads': {'chromedriver': [
+                {'platform': 'win64', 'url': 'https://x/159.113.zip'}]}},
+        ]}
+        self.assertEqual(
+            audit.pick_driver_version(known_good, '159.0.8154.113'),
+            'https://x/159.113.zip')
+
+    def test_pick_driver_version_falls_back_to_the_same_milestone(self):
+        known_good = {'versions': [
+            {'version': '158.0.8000.1', 'downloads': {'chromedriver': [
+                {'platform': 'win64', 'url': 'https://x/158.zip'}]}},
+            {'version': '159.0.8154.100', 'downloads': {'chromedriver': [
+                {'platform': 'win64', 'url': 'https://x/159.100.zip'}]}},
+            {'version': '159.0.8154.120', 'downloads': {'chromedriver': [
+                {'platform': 'win64', 'url': 'https://x/159.120.zip'}]}},
+        ]}
+        self.assertEqual(
+            audit.pick_driver_version(known_good, '159.0.8154.113'),
+            'https://x/159.120.zip')
+
+    def test_pick_driver_version_ignores_other_platforms(self):
+        known_good = {'versions': [
+            {'version': '159.0.8154.113', 'downloads': {'chromedriver': [
+                {'platform': 'mac-x64', 'url': 'https://x/mac.zip'}]}},
+        ]}
+        self.assertIsNone(audit.pick_driver_version(known_good, '159.0.8154.113'))
+
+    def test_a_matching_path_driver_is_used(self):
+        audit.chrome_version = lambda: '159.0.8154.113'
+        self._path_driver('159.0.8154.112')
+        self.assertEqual(audit.resolve_chromedriver(), str(self._exe))
+
+    def test_a_mismatched_path_driver_uses_the_cached_one(self):
+        audit.chrome_version = lambda: '159.0.8154.113'
+        self._path_driver('160.0.8195.19')
+        cached = self._cache / '159' / 'chromedriver.exe'
+        cached.parent.mkdir(parents=True)
+        cached.write_bytes(b'')
+        self.assertEqual(audit.resolve_chromedriver(), str(cached))
+
+    def test_a_mismatched_path_driver_is_replaced_by_a_download(self):
+        audit.chrome_version = lambda: '159.0.8154.113'
+        self._path_driver('160.0.8195.19')
+        audit.fetch_chromedriver = lambda chrome: 'fetched:' + chrome
+        self.assertEqual(audit.resolve_chromedriver(), 'fetched:159.0.8154.113')
+
+    def test_a_preferred_driver_that_matches_wins(self):
+        audit.chrome_version = lambda: '159.0.8154.113'
+        self._path_driver('160.0.8195.19')
+        preferred = Path(self._tmp.name) / 'other-driver.exe'
+        preferred.write_bytes(b'')
+        audit.chromedriver_version = lambda exe: '159.0.8154.112'
+        self.assertEqual(audit.resolve_chromedriver(str(preferred)), str(preferred))
+
+    def test_without_chrome_the_path_driver_is_used(self):
+        audit.chrome_version = lambda: None
+        self._path_driver('160.0.8195.19')
+        self.assertEqual(audit.resolve_chromedriver(), str(self._exe))
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
