@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="tl-title tl-desc" font-family="Inter, sans-serif">
   <title id="tl-title">Two lanes: a pull request and a push to master</title>
-  <desc id="tl-desc">Two vertical lanes. The left lane is a pull request: the same three test jobs run, the gates run with mutation scoped to the changed files and the version bump checked, the approve job waits for every check run and approves when all are green, and the maintainer merges. The right lane is a push to master: the same tests run, mutation runs the full project and fails below the minimum, the ratchet commits a raised baseline as a pull request, the tag job pushes the version tag with a GitHub App token, the release workflow runs off that tag push, and the site deploys to Cloudflare.</desc>
+  <desc id="tl-desc">Two vertical lanes. The left lane is a pull request: the same three test jobs run, the gates run with mutation scoped to the changed files and the version bump checked, the approve job waits for every check run, approves when all are green, and arms auto-merge so the merge queue merges it. The right lane is a push to master: the same tests run, mutation runs the full project and fails below the minimum, the ratchet commits a raised baseline as a pull request, the tag job pushes the version tag with a GitHub App token, the release workflow runs off that tag push, and the site deploys to Cloudflare.</desc>
   <defs>
     <linearGradient id="tl-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0b1020"/>
@@ -67,7 +67,7 @@
   <!-- card 4: outcome -->
   <rect x="60" y="576" width="520" height="108" rx="10" fill="#16233c" stroke="#2b3d61"/>
   <text x="84" y="604" fill="#8fa0bd" font-size="13" font-weight="700" letter-spacing="2">OUTCOME</text>
-  <text x="84" y="632" fill="#e6edf7" font-size="14">the maintainer merges — CODEOWNERS puts the approval on every PR</text>
+  <text x="84" y="632" fill="#e6edf7" font-size="14">the merge queue merges it once its merge group is green</text>
   <text x="84" y="656" fill="#9fb0cc" font-size="13">the merge lands on master and the master lane runs on that commit</text>
 
   <rect x="620" y="576" width="520" height="108" rx="10" fill="#16233c" stroke="#2b3d61"/>
@@ -84,5 +84,5 @@
   <line x1="880" y1="560" x2="880" y2="572" stroke="#7dd3fc" stroke-width="2" marker-end="url(#tl-arrow)"/>
 
   <line x1="60" y1="704" x2="1140" y2="704" stroke="#22314e" stroke-width="1" stroke-dasharray="6 5"/>
-  <text x="60" y="732" fill="#8fa0bd" font-size="13">A push made with the workflow token starts no workflow run — that is why the tag uses an App token, and why the merge stays with a person.</text>
+  <text x="60" y="732" fill="#8fa0bd" font-size="13">A push made with the workflow token starts no workflow run — that is why the tag uses an App token, and why the queue does the merge.</text>
 </svg>

@@ -1,0 +1,169 @@
+---
+blogCategory: "Engineering"
+description: "How a pull request gets from green to merged on eThang Agent: the two-pull-request problem, the waiting line GitHub builds, the 15 checks that run on the queue's temporary branch, and what the queue costs."
+featuredImage: ./images/featured.png
+featuredImageAlt: "A dark diagram of three queue cards feeding a merge-group box and a master box, above the title The Merge Queue of eThang Agent and the line one entry at a time · tested as the commit that lands."
+pubDate: "2026-12-28T14:00:00Z"
+slug: "the-merge-queue-of-ethang-agent"
+title: "The Merge Queue of eThang Agent"
+updatedDate: "2026-12-28T14:00:00Z"
+---
+
+import PostTable from "../../../components/ui/PostTable.astro";
+
+Two pull requests are open at the same time. Each one has passed every check. Each one was tested against the same master. Merge the first, then the second, and master goes red.
+
+Neither change is broken on its own. The first was tested against a master that did not contain the second. The second was tested against a master that did not contain the first. The combination, master plus both changes, was never run by anyone.
+
+A merge queue closes that gap. The idea is small: before a pull request lands on master, test the exact commit that will land, with the current master already under it. Do that in a first-in, first-out line, and a green pull request can merge without a person checking the order.
+
+<figure className="my-4">
+  <img
+    src="/images/blog/the-merge-queue-of-ethang-agent/two-green-prs.svg"
+    alt="Two panels. On the left, PR A passes on master plus A and PR B passes on master plus B, each tested alone. On the right, master plus A plus B fails a check, and a second card shows the merge queue testing that combination before either pull request lands"
+    width="1200"
+    height="620"
+    loading="lazy"
+    className="w-full rounded-lg object-cover"
+  />
+  <figcaption className="text-xs text-night-owl-muted text-center mt-1">
+    Each pull request passes alone. The combination is what nobody tested.
+  </figcaption>
+</figure>
+
+## The problem, in one example
+
+Pull request A changes a function. Pull request B changes a caller of that function. Both branches start from the same master commit. A's tests pass, because A only sees its own change. B's tests pass, because B only sees its own change. Merge both, and the caller and the function disagree. A test that neither branch ran fails on master.
+
+The usual fix is to ask the second author to update the branch onto the first and run the checks again. That works, and it costs a round trip: someone has to notice, update the branch, push, and wait for another full run. With one maintainer and a steady stream of small pull requests, the round trips add up. The merge button is also still a manual step that has to happen in the right order.
+
+## How the queue works
+
+A merge queue is a line in front of the master branch. A pull request joins the back of the line when it is approved and its checks are green. The queue takes the front entry, builds the commit that entry would create on master, runs the required checks on that commit, and merges it if they pass. Then it moves to the next entry.
+
+The steps are easier to see on one real pull request. This is PR #448, on December 28, 2026.
+
+1. The pull request runs its checks. CI runs on the pull request: the tests, the coverage gate, the mutation run, the property coverage gate, formatting, the NuGet audit, zizmor, the site build, and the version bump check, plus CodeQL, MegaLinter, and Evals from their own workflows. When every check on the head commit is green, the approve job records an approval as `github-actions[bot]`. For PR #448 this run took 1 hour 3 minutes, because it runs every job in the workflow, the optional ones included.
+2. The pull request joins the queue. An approved pull request with green checks enters the merge queue. PR #448 went through before #450 added the auto-merge call, so the maintainer added it to the queue 52 minutes after the approval. After #450, the approve job calls `gh pr merge --auto` itself, which arms auto-merge and puts the pull request in the queue as soon as the branch's rules are met. The queue is first in, first out: entries merge in the order they joined.
+3. The queue builds a temporary branch. Its name starts with `gh-readonly-queue/master/` and ends with the pull request number and the master commit it started from: `gh-readonly-queue/master/pr-448-a9cc9a19`. The branch holds the latest master, the pull requests ahead of this one in the queue, and this pull request. With build concurrency 1, nothing is ahead of it: the group is master plus this pull request.
+4. GitHub fires a `merge_group` event. Any workflow with `merge_group:` in its `on:` block runs on that temporary branch. On this repository that means the required checks only: the nine test jobs, the coverage gate, the NuGet audit, zizmor, the site build, CodeQL, and MegaLinter. The jobs that are not required checks skip. PR #448's merge group ran from 12:27:17 to 12:53:24, 26 minutes and 7 seconds.
+5. If every required check passes, the pull request merges. The merge is a squash: one pull request becomes one commit on master. Because the queue built that commit before testing it, the commit that passed is the commit that lands, with the same hash. For PR #448, master moved to `887fae30` at 12:53:55.
+6. The merge is a real push to master. The master-side jobs run on it: the full mutation run, the ratchet, the tag job, and the site deploy. On PR #448 the tag job pushed `v0.9.1` at 13:25:09, and the release workflow published the release at 13:30:44.
+7. If a required check fails, the pull request leaves the queue. GitHub removes it and rebuilds the next entry without it. The pull request goes back to its branch; when it is fixed and approved again, it rejoins at the back of the line.
+
+<figure className="my-4">
+  <img
+    src="/images/blog/the-merge-queue-of-ethang-agent/merge-group.svg"
+    alt="On the left, a first-in, first-out queue with PR 451 building and PR 448 and PR 447 waiting. On the right, the queue builds the latest master plus this pull request into a temporary branch named gh-readonly-queue/master/pr-451-7ceabab1, fires merge_group, runs the 15 required checks on that commit, and fast-forwards master to it when all are green"
+    width="1200"
+    height="760"
+    loading="lazy"
+    className="w-full rounded-lg object-cover"
+  />
+  <figcaption className="text-xs text-night-owl-muted text-center mt-1">
+    The queue builds the commit that will land, then runs the required checks on it.
+  </figcaption>
+</figure>
+
+## What the repository configured
+
+The queue is a rule on the master branch, not a workflow. It lives in the repository's `Protect master` ruleset, next to the required checks and the review rule. The settings are short enough to read in one sitting.
+
+<PostTable
+  headers={["Setting", "Value", "What it does"]}
+  rows={[
+    ["Merge method", "Squash", "One pull request becomes one commit on master, with the pull request title and body as the commit message"],
+    ["Build concurrency", "1 (max_entries_to_build)", "One merge group builds at a time; the queue is strictly serial"],
+    ["Merge limits", "min 1, max 5, wait 5 minutes", "Once builds pass, up to five entries can merge together; the queue waits up to five minutes for more entries to reach the minimum"],
+    ["Grouping", "ALLGREEN", "Every pull request in a group must pass its required checks ('Only merge non-failing pull requests')"],
+    ["Status check timeout", "180 minutes", "If the required checks do not answer within three hours, the queue treats the entry as failed and removes it"],
+    ["Required checks", "15 contexts", "The only checks the queue waits on"],
+    ["Review rule", "1 approval, stale reviews dismissed, last push approved", "A new push to the branch dismisses the old approval, so the approve job approves the new head"],
+  ]}
+  caption="The merge queue rule in the Protect master ruleset."
+/>
+
+The 15 required checks are the jobs the queue waits for: the nine test jobs (Build & Test batch 1 through 4, Composition 1 through 4, and Storage), the Coverage gate, the NuGet vulnerability audit, the Workflow audit (zizmor), the Build site job, Analyze (C#) from CodeQL, and MegaLinter. Everything else in the workflows is not a required check, and the merge-group run skips it.
+
+## Which jobs run where
+
+Before the queue existed, `ci.yml` had two triggers: a pull request and a push to master. Now there are three. The third is `merge_group`, and it changed what runs where.
+
+<figure className="my-4">
+  <img
+    src="/images/blog/the-merge-queue-of-ethang-agent/what-runs-where.svg"
+    alt="A table of seven job groups across three lanes. Tests, coverage, NuGet audit, zizmor, site build, CodeQL and MegaLinter run on a pull request, a merge group, and a push to master. Format, property coverage and mutation skip the merge group. Version bump and approve run only on a pull request. Ratchet and tag release run only on a push to master"
+    width="1200"
+    height="920"
+    loading="lazy"
+    className="w-full rounded-lg object-cover"
+  />
+  <figcaption className="text-xs text-night-owl-muted text-center mt-1">
+    Three events, three sets of jobs. The merge group runs only the required checks.
+  </figcaption>
+</figure>
+
+On a merge group, only the required checks run. Format, property coverage, mutation, the version bump check, approve, the ratchet, and the tag job all skip. Those jobs either already ran on the pull request, or they belong to the pull request lane (version bump, approve) or the master lane (ratchet, tag). The merge-group run is the gate for the merge, so it runs exactly the checks the ruleset names and nothing else. PR #448's merge-group CI run took 26 minutes; its pull-request run took 1 hour 3 minutes, because the pull-request run includes the mutation matrix and the rest.
+
+MegaLinter is the one job that behaves differently on a merge group. On a pull request it lints the diff against the base branch. On a merge group it lints the whole tree, the same way it does on a push to master. The merge group's commit is a synthetic commit built by the queue, and a whole-tree lint is the check that does not depend on how that commit was assembled.
+
+The approve job has two guards. If the branch is behind master (`mergeStateStatus` is `BEHIND`), it runs `gh pr update-branch` and stops. The update pushes a new head, which dismisses the old approval and starts a fresh run that approves the new head. And if the pull request was opened by a bot or by the workflow itself (dependabot, the ratchet), the approve job skips it. The maintainer reviews and approves those, and arms auto-merge or adds them to the queue.
+
+The queue was turned on in two pull requests on December 28. #449 added `merge_group` triggers to `ci.yml`, `codeql.yml`, and `mega-linter.yml`. #450 made the approve job call `gh pr merge --auto` once the approval is recorded, so a green pull request arms auto-merge itself and enters the queue as soon as the branch's rules are satisfied.
+
+## What the queue buys
+
+### What lands is what was tested
+
+Every merge group is built from the current master, not from whatever master looked like when the branch was cut. A pull request that passed on Monday is tested again on today's master before it lands. If another pull request changed the same code in the meantime, the merge group is where the two meet, and the required checks run on the combination.
+
+The ruleset does not require branches to be up to date before merging (`strict_required_status_checks_policy` is false). It does not need to. The merge group is built from the current master, so the queue is the up-to-date check. Pull requests do not have to be rebased on every master push.
+
+### The merge button is no longer a person's job
+
+The approve job records the approval as `github-actions[bot]` and arms auto-merge. The queue does the merge. A green pull request lands without the maintainer clicking anything, and the maintainer's attention goes to the pull requests the bot cannot approve: the ones opened by dependabot or by the ratchet.
+
+### One pull request, one commit
+
+Squash merge turns each pull request into a single commit on master. The history stays linear, each commit is a complete change with its pull request title and body, and the version bump in `Directory.Build.props` travels with it. The tag job reads that version, so one pull request that bumps the version is one release.
+
+### A stale branch updates itself
+
+If the branch falls behind master, the approve job runs `gh pr update-branch` and stops. The update pushes a new head, the old approval is dismissed, the checks run again on the new head, and the approve job approves it. Nobody has to notice the branch was stale.
+
+### The queue's merge is a real push
+
+A merge made with the workflow token starts no workflow run, which is why the tag uses a GitHub App token. The queue's merge is performed by GitHub, not by the workflow token, so it is a normal push to master: the master-side jobs, the ratchet, the tag, and the deploy all run on it. That is what lets the merge leave the maintainer's hands without breaking the release chain.
+
+## What it costs
+
+The queue is not free. It costs in two places.
+
+### The required checks run twice
+
+Each pull request runs its required checks once on the pull request head, so the approve job has something green to approve, and once on the merge group, so the queue has something green to merge. For PR #448 the pull-request run took 1 hour 3 minutes and the merge-group run took 26 minutes. The second run is the shorter one because it skips the jobs that are not required checks, but it is still a full run of the tests, coverage, CodeQL, and MegaLinter.
+
+### The queue is serial
+
+Build concurrency is 1, so the queue builds one merge group at a time. Each build takes about 20 to 33 minutes, and the next entry's build does not start until the one in front of it finishes. On December 28 the four merge groups ran back to back at 12:05, 12:27, 12:53, and 13:26. Here is how long each pull request spent in the line:
+
+<PostTable
+  headers={["Pull request", "Joined the queue", "Merged", "Time in the queue", "Its build"]}
+  rows={[
+    ["#450", "12:05:04", "12:27:14", "22m 10s", "21m 52s"],
+    ["#448", "12:09:19", "12:53:55", "44m 36s", "26m 38s, after 17m 58s waiting to start"],
+    ["#447", "12:09:40", "13:26:45", "1h 17m 05s", "32m 47s, after 44m 18s waiting to start"],
+    ["#451", "13:08:28", "13:56:36", "48m 08s", "29m 48s, after 18m 20s waiting to start"],
+  ]}
+  caption="Four pull requests through the queue on December 28, 2026. #448 and #447 joined 21 seconds apart."
+/>
+
+PR #447 shows the cost in full. It joined the queue 21 seconds after #448, so it waited for #448's build to finish (44 minutes), then for its own build (33 minutes), and merged 1 hour 17 minutes after it joined. The two knobs that change this are in the ruleset: build concurrency, which allows more than one merge group to build at once, and the merge limits, which already allow up to five entries to merge together once their builds pass.
+
+For a repository with one maintainer, the trade is easy to state: a slow queue is cheaper than a broken master. The queue is only busy when several pull requests are ready at once, and while it is busy it is buying one thing: the commit that lands is the commit that passed.
+
+## The short version
+
+A pull request is approved and arms auto-merge. It joins the queue. GitHub builds the commit it would create on master, with everything ahead of it in the line, and fires `merge_group`. The required checks run on that commit. If they pass, master moves to it. If they fail, the entry leaves the queue and the next one is rebuilt without it.
+
+The gate has moved. It used to be "this pull request passed its checks once." It is now "this exact commit, on top of the master it will land on, passed every required check just now." The tag job, the release, and the deploy all rest on that sentence.

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" role="img" aria-labelledby="wr-title wr-desc" font-family="Inter, sans-serif">
+  <title id="wr-title">Three events, three sets of jobs</title>
+  <desc id="wr-desc">Three columns: pull request, merge group, push to master. Rows show which jobs run in each lane: the nine test jobs, the coverage gate, the NuGet audit, zizmor, the site build, CodeQL and MegaLinter run in all three; format, property coverage and mutation run on a pull request and a push to master but skip the merge group; the version bump check and approve run only on a pull request; the ratchet and tag release run only on a push to master.</desc>
+  <defs>
+    <linearGradient id="wr-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="920" fill="url(#wr-bg)"/>
+  <text x="60" y="54" fill="#e6edf7" font-size="24" font-weight="700">Three events, three sets of jobs</text>
+  <text x="60" y="80" fill="#9fb0cc" font-size="14">The same workflows trigger on a pull request, a merge group, and a push to master. What runs differs by lane.</text>
+  <rect x="60" y="104" width="340" height="52" rx="10" fill="#16233c" stroke="#e879f9" stroke-width="2"/>
+  <text x="84" y="126" fill="#f0abfc" font-size="13" font-weight="700" letter-spacing="2">PULL REQUEST</text>
+  <text x="84" y="146" fill="#9fb0cc" font-size="12">the proposal</text>
+  <rect x="430" y="104" width="340" height="52" rx="10" fill="#16233c" stroke="#38bdf8" stroke-width="2"/>
+  <text x="454" y="126" fill="#7dd3fc" font-size="13" font-weight="700" letter-spacing="2">MERGE GROUP</text>
+  <text x="454" y="146" fill="#9fb0cc" font-size="12">the gate for the merge</text>
+  <rect x="800" y="104" width="340" height="52" rx="10" fill="#1a2740" stroke="#f7b267" stroke-width="2"/>
+  <text x="824" y="126" fill="#ffd9a0" font-size="13" font-weight="700" letter-spacing="2">PUSH TO MASTER</text>
+  <text x="824" y="146" fill="#c9a878" font-size="12">the release lane</text>
+  <text x="715" y="184" fill="#8fa0bd" font-size="12" text-anchor="middle">pull request</text>
+  <text x="835" y="184" fill="#8fa0bd" font-size="12" text-anchor="middle">merge group</text>
+  <text x="955" y="184" fill="#8fa0bd" font-size="12" text-anchor="middle">push to master</text>
+  <rect x="60" y="196" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="230" fill="#e6edf7" font-size="15" font-weight="600">Tests: batch ×4, Composition ×4, Storage</text>
+  <text x="84" y="254" fill="#9fb0cc" font-size="13">nine jobs: 36 batch projects, 113 Composition classes, Storage</text>
+  <rect x="670" y="223" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="715" y="243" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="790" y="223" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="835" y="243" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="910" y="223" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="955" y="243" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="60" y="292" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="326" fill="#e6edf7" font-size="15" font-weight="600">Coverage gate</text>
+  <text x="84" y="350" fill="#9fb0cc" font-size="13">merges the nine reports and compares every assembly to its baseline</text>
+  <rect x="670" y="319" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="715" y="339" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="790" y="319" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="835" y="339" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="910" y="319" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="955" y="339" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="60" y="388" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="422" fill="#e6edf7" font-size="15" font-weight="600">NuGet audit, zizmor, Build site</text>
+  <text x="84" y="446" fill="#9fb0cc" font-size="13">dependency vulnerabilities, workflow audit, documentation site</text>
+  <rect x="670" y="415" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="715" y="435" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="790" y="415" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="835" y="435" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="910" y="415" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="955" y="435" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="60" y="484" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="518" fill="#e6edf7" font-size="15" font-weight="600">CodeQL, MegaLinter</text>
+  <text x="84" y="542" fill="#9fb0cc" font-size="13">static analysis and linters; whole-tree lint on a merge group</text>
+  <rect x="670" y="511" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="715" y="531" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="790" y="511" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="835" y="531" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="910" y="511" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="955" y="531" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="60" y="580" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="614" fill="#e6edf7" font-size="15" font-weight="600">Format, property coverage, mutation</text>
+  <text x="84" y="638" fill="#9fb0cc" font-size="13">not required checks: they run on the PR head and the master push</text>
+  <rect x="670" y="607" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="715" y="627" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="790" y="607" width="90" height="30" rx="8" fill="#1a2233" stroke="#2b3d61" stroke-width="1.5"/>
+  <text x="835" y="627" fill="#6f809c" font-size="13" text-anchor="middle">skip</text>
+  <rect x="910" y="607" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="955" y="627" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="60" y="676" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="710" fill="#e6edf7" font-size="15" font-weight="600">Version bump, Approve</text>
+  <text x="84" y="734" fill="#9fb0cc" font-size="13">version check on src/ changes; approve records the review and arms auto-merge</text>
+  <rect x="670" y="703" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="715" y="723" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <rect x="790" y="703" width="90" height="30" rx="8" fill="#1a2233" stroke="#2b3d61" stroke-width="1.5"/>
+  <text x="835" y="723" fill="#6f809c" font-size="13" text-anchor="middle">skip</text>
+  <rect x="910" y="703" width="90" height="30" rx="8" fill="#1a2233" stroke="#2b3d61" stroke-width="1.5"/>
+  <text x="955" y="723" fill="#6f809c" font-size="13" text-anchor="middle">skip</text>
+  <rect x="60" y="772" width="1080" height="84" rx="10" fill="#16233c" stroke="#22314e"/>
+  <text x="84" y="806" fill="#e6edf7" font-size="15" font-weight="600">Ratchet, Tag release</text>
+  <text x="84" y="830" fill="#9fb0cc" font-size="13">raise the baselines and tag the version; the tag starts the release</text>
+  <rect x="670" y="799" width="90" height="30" rx="8" fill="#1a2233" stroke="#2b3d61" stroke-width="1.5"/>
+  <text x="715" y="819" fill="#6f809c" font-size="13" text-anchor="middle">skip</text>
+  <rect x="790" y="799" width="90" height="30" rx="8" fill="#1a2233" stroke="#2b3d61" stroke-width="1.5"/>
+  <text x="835" y="819" fill="#6f809c" font-size="13" text-anchor="middle">skip</text>
+  <rect x="910" y="799" width="90" height="30" rx="8" fill="#123a2e" stroke="#5eead4" stroke-width="1.5"/>
+  <text x="955" y="819" fill="#5eead4" font-size="13" text-anchor="middle">runs</text>
+  <text x="60" y="890" fill="#8fa0bd" font-size="13">The 15 required checks are the ones the ruleset names. A job that is not a required check can skip the merge group.</text>
+</svg>

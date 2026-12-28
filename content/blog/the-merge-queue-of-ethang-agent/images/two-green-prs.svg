@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="tg-title tg-desc" font-family="Inter, sans-serif">
+  <title id="tg-title">Two pull requests, each green on its own</title>
+  <desc id="tg-desc">On the left, two pull requests each tested against the same master commit: PR A passes on master plus A, PR B passes on master plus B. On the right, the combination master plus A plus B fails a check, and a second card shows the merge queue testing master plus A plus B before either lands.</desc>
+  <defs>
+    <linearGradient id="tg-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111a2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="620" fill="url(#tg-bg)"/>
+  <text x="60" y="54" fill="#e6edf7" font-size="24" font-weight="700">Two pull requests, each green on its own</text>
+  <text x="60" y="80" fill="#9fb0cc" font-size="14">Each branch was tested against the master it started from. Nobody tested the combination.</text>
+
+  <!-- left panel -->
+  <rect x="60" y="110" width="520" height="430" rx="12" fill="#101a2e" stroke="#22314e"/>
+  <text x="84" y="142" fill="#8fa0bd" font-size="13" font-weight="700" letter-spacing="2">EACH PULL REQUEST, TESTED ALONE</text>
+  <line x1="84" y1="196" x2="556" y2="196" stroke="#3b4d70" stroke-width="2"/>
+  <circle cx="110" cy="196" r="6" fill="#7dd3fc"/>
+  <text x="128" y="190" fill="#9fb0cc" font-size="12">master</text>
+  <rect x="84" y="226" width="472" height="124" rx="10" fill="#16233c" stroke="#5eead4" stroke-width="2"/>
+  <text x="104" y="256" fill="#5eead4" font-size="14" font-weight="700">PR A</text>
+  <text x="104" y="286" fill="#e6edf7" font-size="14">tested on master + A</text>
+  <text x="104" y="312" fill="#9fb0cc" font-size="13">every check passes</text>
+  <text x="104" y="334" fill="#6f809c" font-size="12">the branch only sees its own change</text>
+  <rect x="84" y="370" width="472" height="124" rx="10" fill="#16233c" stroke="#5eead4" stroke-width="2"/>
+  <text x="104" y="400" fill="#5eead4" font-size="14" font-weight="700">PR B</text>
+  <text x="104" y="430" fill="#e6edf7" font-size="14">tested on master + B</text>
+  <text x="104" y="456" fill="#9fb0cc" font-size="13">every check passes</text>
+  <text x="104" y="478" fill="#6f809c" font-size="12">the branch only sees its own change</text>
+
+  <!-- right panel -->
+  <rect x="620" y="110" width="520" height="430" rx="12" fill="#101a2e" stroke="#22314e"/>
+  <text x="644" y="142" fill="#8fa0bd" font-size="13" font-weight="700" letter-spacing="2">WHAT LANDS WHEN BOTH MERGE</text>
+  <line x1="644" y1="196" x2="1116" y2="196" stroke="#3b4d70" stroke-width="2"/>
+  <circle cx="670" cy="196" r="6" fill="#7dd3fc"/>
+  <text x="688" y="190" fill="#9fb0cc" font-size="12">master</text>
+  <rect x="644" y="226" width="472" height="124" rx="10" fill="#1a2740" stroke="#f87171" stroke-width="2"/>
+  <text x="664" y="256" fill="#fca5a5" font-size="14" font-weight="700">master + A + B</text>
+  <text x="664" y="286" fill="#e6edf7" font-size="14">the combination nobody tested</text>
+  <text x="664" y="312" fill="#9fb0cc" font-size="13">a check fails on master after both merge</text>
+  <text x="664" y="334" fill="#6f809c" font-size="12">each change was fine alone; together they disagree</text>
+  <rect x="644" y="370" width="472" height="124" rx="10" fill="#16233c" stroke="#38bdf8" stroke-width="2"/>
+  <text x="664" y="400" fill="#7dd3fc" font-size="14" font-weight="700">With a merge queue</text>
+  <text x="664" y="430" fill="#e6edf7" font-size="14">the queue builds master + A + B first</text>
+  <text x="664" y="456" fill="#9fb0cc" font-size="13">and runs the required checks on that commit</text>
+  <text x="664" y="478" fill="#6f809c" font-size="12">the failing combination never lands</text>
+
+  <text x="60" y="590" fill="#8fa0bd" font-size="13">The queue tests the combination before it lands, not after.</text>
+</svg>
