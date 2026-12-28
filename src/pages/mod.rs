@@ -973,14 +973,18 @@ mod tests {
         let index = std::fs::read_to_string(out.join("blog/index.html")).unwrap();
         assert!(index.contains("<title>Blog</title>"));
         assert!(index.contains("aria-label=\"Blog pagination\""));
-        // 37 published posts at 10 per page is 4 pages: 2, 3, and 4 are paged.
-        for page in [2, 3, 4] {
+        // One index page per ten posts: every page up to the last exists and
+        // one past it does not, whatever the corpus currently holds.
+        let posts = crate::content::load_posts(&content_root().join("blog")).unwrap();
+        let pages = crate::content::max_pages(posts.len());
+        assert!(pages > 1, "the pagination guard needs more than one page");
+        for page in 2..=pages {
             assert!(
                 out.join(format!("blog/page/{page}/index.html")).exists(),
                 "missing page {page}"
             );
         }
-        assert!(!out.join("blog/page/5/index.html").exists());
+        assert!(!out.join(format!("blog/page/{}/index.html", pages + 1)).exists());
     }
 
     #[test]
