@@ -145,7 +145,10 @@ internal link that leaves it.
 
 `rust-toolchain.toml` pins the GNU toolchain. This machine has no MSVC linker
 (`link.exe`), so the default `x86_64-pc-windows-msvc` toolchain cannot link; the GNU
-toolchain brings its own linker and needs no Visual Studio install.
+toolchain brings its own linker and needs no Visual Studio install. `.cargo/config.toml`
+points the GNU target at `rust-lld`, the linker bundled with the Rust toolchain: the GCC
+that WinGet installs under `Program Files` passes its own path to `ld` unquoted and fails
+to link.
 
 ## Layout
 

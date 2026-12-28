@@ -1,0 +1,6 @@
+# The GNU toolchain's default linker is a system GCC, and GCC passes its own
+# install path to ld unquoted: a WinGet install under "Program Files" fails to
+# link with "cannot find C:/Program". rust-lld ships with the Rust toolchain,
+# so the target links without depending on where GCC is installed.
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
