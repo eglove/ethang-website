@@ -415,7 +415,7 @@ fn sorted_files(dir: &Path) -> Result<Vec<PathBuf>> {
 /// `styles/site.css` is the authored stylesheet: it is inlined into every page
 /// and never served as a file, so publishing it would ship a second copy of the
 /// CSS that nothing links to and that would drift from the inlined one.
-const UNPUBLISHED: [&str; 1] = ["styles/site.css"];
+const UNPUBLISHED: [&str; 2] = ["styles/site.css", "scripts/fingerprint.js"];
 
 /// Copy everything under `src` to the same relative path under `out`.
 ///

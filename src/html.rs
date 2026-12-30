@@ -64,7 +64,7 @@ pub fn void_el(tag: &str, attrs: &[(&str, &str)]) -> String {
 }
 
 /// Tags whose content is text, not markup, and whose whitespace matters.
-const RAW_TEXT: [&str; 3] = ["pre", "textarea", "style"];
+const RAW_TEXT: [&str; 4] = ["pre", "textarea", "style", "script"];
 
 /// Elements that open a new block, so whitespace around them is layout, not
 /// content. A newline between two of these renders as nothing; a newline

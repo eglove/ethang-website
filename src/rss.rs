@@ -113,6 +113,7 @@ mod tests {
             updated_date: None,
             featured_image: None,
             featured_image_alt: None,
+            script: None,
             body: String::new(),
         }
     }

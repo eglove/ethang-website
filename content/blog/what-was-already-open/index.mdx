@@ -1,0 +1,111 @@
+---
+blogCategory: "Blog"
+description: "Anthropic's Umber Finch module read 136 fields from the machine running Claude Desktop. Most of them are already collected by websites and by ordinary desktop software. This page shows you which, and what was actually unique."
+featuredImage: ./images/featured.png
+featuredImageAlt: "Illustration on a dark field: a browser window on the left with rows of data bars, a fingerprint of concentric arcs on the right, and a thin line running from one to the other."
+pubDate: "2026-12-30T12:00:00Z"
+slug: "what-was-already-open"
+title: "What Was Already Open"
+script: "fingerprint"
+---
+
+On December 25, 2026, a group called [LiteLoaderCC](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md) published a teardown of a hidden part of the Claude Desktop app. The part is called `umber-finch`. It runs after you sign in with an Anthropic account, not when the app is connected to a third-party provider, and only when Anthropic's servers turn it on. The normal launch path runs it about once a day per account. There is no setting in the app that turns it off.
+
+A teardown means someone took the app apart to see how it works. LiteLoaderCC went further than that. They watched the app talk to Anthropic's servers, caught the key the server sends to unlock a file inside the app, used the key to decrypt the file, and then ran the decrypted program on their own machine. The module was first spotted by a developer posting as [WildVariable](https://x.com/WildVariable01/status/2137028909870858703), and the story was reported by [BleepingComputer](https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/), [The Verge](https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner), and [The Register](https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502).
+
+Here is what they found. The program asked the computer 153 questions and wrote the answers into a report with 136 fields: 32 yes-or-no values, 30 numbers, 47 pieces of text, and 27 lists. A field is one entry in that report: one for the version of Windows, one for the graphics card, one for the date Windows was installed, and so on.
+
+Anthropic's [Addy Osmani said](https://x.com/addyosmani/status/2137276318526148657) the module was a test aimed at people who resell Claude access. He said the code went further than the test needed, and that the company had stopped the experiment and was deleting what it collected. [Anthropic's support article](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude) says the same. Version 20.3155.2 of Claude Desktop no longer includes it. A second analysis, by [Symbolic Software](https://symbolic.software/blog/2026-12-29-umber-finch/) on December 29, found 185 separate things the code could check across Windows, macOS and Linux.
+
+One thing to keep in mind: the 136 fields are what the decrypted program produced when LiteLoaderCC ran it against a test process. The questions are real. Which of the 136 answers actually reached Anthropic's servers, and in what form, is something the researchers could not tell from the app alone.
+
+## What a fingerprint is
+
+A fingerprint is a set of details about your device that, taken together, is close to unique. No single detail does it: millions of people run the same version of Windows. But the version of Windows, plus the graphics card, plus the screen size, plus the timezone, plus the fonts installed, plus the way your browser draws a picture, is often one of a kind.
+
+Websites use fingerprints to recognise you without a cookie. If the fingerprint is the same on your next visit, the site can guess it is the same person. There are legitimate uses too: a bank can check whether the computer logging into your account is the one you normally use.
+
+## What the app asked about
+
+Anthropic's [privacy policy](https://www.anthropic.com/legal/privacy) already lists device identifiers, operating system and browser information, and IP addresses among the things it collects. The module went past that list.
+
+The outer part of the app sends about 38 fields on Windows. Some go straight to the server, some go to the encrypted part, and one is a signature from a hardware key. Most of them are ordinary details about the machine: the Windows version and build, the CPU type and core count, how much memory, the graphics card, the display, the BIOS maker and model, how big the main drive is, the language and timezone, how long the computer has been on, the battery, whether the screen is locked, whether someone is connected remotely, where the app was installed from, whether the user is an administrator, and any proxy in use.
+
+The encrypted part went further, because it can call the operating system directly. It looked at:
+
+- **Who the machine is.** `MachineGuid` (a unique ID Windows creates at install), the SQM machine ID, the Windows product ID, the install date, the boot ID, the arrangement of the CPU cores, the disk and graphics driver models, the motherboard and BIOS strings, and the display and audio devices.
+- **How well it is protected.** Whether Secure Boot is on, whether Windows Defender is running and whether its virus definitions are current, whether BitLocker is encrypting the disk, what the TPM reports, whether the code integrity policy is enforced, whether Windows is activated, whether developer mode is on, and whether the user has administrator rights.
+- **The keys that prove which machine it is.** The TPM's endorsement public key and storage root key. A TPM is a small chip on the motherboard that holds keys which are hard to copy. These two keys are how the machine proves that it is itself.
+- **Tools that hook into other programs.** The list of libraries loaded into the process, compared against a list of known names: `frida-agent`, `frida-gadget`, MinHook, EasyHook, Detours, libsubstrate, ellekit, libdobby, Sandboxie, proxychains, Proxifier, faketime. These are tools people use to inspect, debug, or redirect a program. It also checked environment variables with names like `ELECTRON_RUN_AS_NODE`, `no_sandbox`, `headless`, and `proxy_server`.
+- **Whether it is a real computer or a virtual one.** Whether the computer is a VMware, VirtualBox, QEMU, Parallels, or Xen virtual machine, or an AWS, Google Cloud, or Azure instance.
+- **What the network looks like.** Whether the hosts file has been edited to redirect Anthropic, Claude, Cloudflare, Sentry, Datadog, Statsig, or Stripe, the list of network interfaces and addresses, which ports are listening, the DNS and NTP settings, whether remote desktop or SSH is running, whether the machine has joined a company domain, and a tag for proxy software. The `clash` tag comes from a rule that looks for port 7890. On the test machine, a different proxy held that port and was labelled `clash` anyway.
+- **Who is signed in.** The kind of login session, the user and administrator names, environment variables, whether the screen is locked, and how many times the keyboard and mouse were used in five seconds.
+
+The report is encrypted twice. The program on disk is locked with AES-256-GCM, and the key is the first 32 bytes of a `grant` that the server sends back on the first request. So you cannot read the program by opening the app. The report that comes out is encrypted to a temporary P-256 key and sent as a block of exactly 8,291 bytes. The server also says, in that first reply, which fields it wants this time. The capture showed 26 check items. The app keeps a list of allowed fields and collects only the ones the server names.
+
+## What a website asks about
+
+None of this is new. Websites have been collecting information about browsers for years, and the tools to see what they collect are open to anyone. [AmIUnique](https://amiunique.org/fingerprint) is the best known one.
+
+Open it with JavaScript turned off and it can show you two things: the `User-Agent` header and the `Accept-Encoding` header. A header is a line of text your browser sends with every request. That is not because AmIUnique is limited. With no script running, two headers is everything a page can learn about you, plus what the server records before the page exists: your IP address, your headers, the details of your encrypted connection, and the page you came from.
+
+Turn JavaScript on and the list gets much longer. [AmIUnique lists](https://amiunique.org/faq) your language, your timezone, your screen size and colour depth, whether local and session storage work, a picture drawn with canvas, a picture drawn with WebGL, which audio and video formats you support, whether an ad blocker is running, the fonts installed on your computer, your Do Not Track setting, and your plugins.
+
+That is the same kind of information Umber Finch collected. It is also the half of the picture a browser can see. The other half belongs to desktop software, and the table below shows both.
+
+## Try it on this page
+
+The table below is live. A script on this page reads each value from your browser and writes it into the row that names it. The script does not send anything anywhere: no request, no beacon, no socket, no image. You can read it in the page source, and the build fails if it ever gains a network call.
+
+<FingerprintTable />
+
+The third column shows how a website gets each item: from the server, from CSS, from a script, or not at all. The fourth shows whether the 136-field report covered it, based on the categories LiteLoaderCC published; where those categories do not say, the row says `unknown`. The last column is a judgement call, explained next.
+
+## What is normal for a desktop app
+
+Read the last column and the picture gets more complicated. Most of what Umber Finch asked for is ordinary somewhere in the software you already run.
+
+- **Licensing.** Paid desktop software ties a licence to a machine by hashing hardware identifiers: the motherboard, the disk, the Windows machine ID. Licence vendors document this as a standard technique ([LicenseSpring](https://docs.licensespring.com/sdks/tutorials/best-practices/hardware-id-generation/legacy-algorithms)). That is why the column says `routine` for the machine ID and the install date.
+- **Crash reports and telemetry.** When an app crashes, Windows Error Reporting can write a minidump, and a minidump includes the list of loaded modules ([Microsoft](https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps)). Ordinary telemetry covers the operating system, CPU, memory and graphics card ([Windows diagnostic data](https://learn.microsoft.com/en-us/windows/privacy/optional-diagnostic-data)). Listing loaded modules is routine. Comparing that list against a table of known hooking tools is not.
+- **Security posture.** Endpoint management and security agents check BitLocker, Secure Boot, and whether Defender is running, by design ([Intune compliance settings](https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-windows-settings)). That is the `some` in the last column: normal for security software, not for a chat app.
+- **Anti-cheat.** Kernel-level anti-cheat drivers read hardware serials, enumerate loaded modules and drivers, and detect virtual machines ([Riot Games](https://www.riotgames.com/en/news/a-message-about-vanguard-from-our-security-privacy-teams)). Players accept a kernel driver to play a game. A chat app is not in that bargain.
+- **Hardware keys.** Windows itself uses the TPM to bind and attest a device ([Microsoft](https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/how-windows-uses-the-tpm)).
+
+That leaves a short list of things that are not routine anywhere. The next section sorts them out.
+
+## What was different about Umber Finch
+
+Read the last two columns together. A website knows your browser. Ordinary desktop software knows your machine. Umber Finch knew your machine as well, and then did a short list of things that neither a website nor an ordinary desktop app does.
+
+A browser cannot reach the machine layer, because a browser runs in a sandbox. A sandbox is a wall around the program: the browser can ask how wide your screen is, but it cannot read your files or ask which antivirus you run. A desktop app has no sandbox around it, which is why the TPM key, the BitLocker state and the loaded libraries were on the list at all. Most of that layer is normal in some category of software, as the last column shows.
+
+Start with what is not different. The screen, the timezone, the language, the CPU, the memory, the graphics card, the battery, the network: websites have had those for fifteen years and desktop apps have had them for longer. The machine ID, the install date, the user name: routine in any licensed app. BitLocker, Defender, Secure Boot, the TPM keys: normal in endpoint security software and in anti-cheat. Enumerating loaded libraries: normal in a crash reporter. Comparing them against a table of hooking tools: normal in anti-cheat. Each of those has a home.
+
+What is left when you remove them is four things:
+
+- **The hosts file check.** Looking for edits that redirect Anthropic, Claude, Cloudflare, Sentry, Datadog, Statsig or Stripe. That is anti-tamper aimed at the vendor's own traffic, not a fraud signal.
+- **The screen lock state.** Whether the computer is locked while the check runs.
+- **The five-second input count.** How many keyboard and mouse events happened in five seconds. The teardown is explicit that it counts events, not keys or positions.
+- **The delivery.** A field list the server chooses at runtime, an encrypted payload unlocked by a key the server sends, no switch to turn it off, and the ability to switch it on without an app update.
+
+None of those four is unprecedented either. Anti-cheat ships a kernel driver because players accept that bargain. Endpoint agents read BitLocker because an employer asked them to. A chat app is not in either bargain, and the notice that comes with those categories was missing here.
+
+That is the honest shape of it. The list is long, and almost all of it is ordinary. The part that is not ordinary is small, and it is about how the thing was delivered and where it ran, not about any single field.
+
+Anthropic said the purpose was fraud prevention: finding accounts that resell access. That is the same reason every fingerprinting company gives, and it names a real problem. It is also why the comparison matters. If the argument is that device fingerprinting is wrong, the argument has to explain the last fifteen years of the web and the last twenty of desktop software. If the argument is about consent, encryption, and a switch that does not exist, it does not have to explain anything, because those are the parts that were actually new.
+
+## What we still don't know
+
+The teardown is honest about its limits, and they are worth keeping.
+
+We do not know which of the 136 fields were actually sent. The offline run shows what the program asks for, not what the real app sent. The 16 extra bytes at the end of the report have no explanation yet. We do not know how the key is rotated: the same grant decrypted programs from two different versions, so the key is not per version, and what it is per is a guess. Anthropic says it hashed unique hardware identifiers before sending them. Whether macOS and Linux behave the same way is untested. The strings are in the binary, but only the Windows path was run.
+
+Then there is [the question Delip Rao raised](https://indianexpress.com/article/explained/explained-ai/anthropic-sorry-claude-umber-finch-device-fingerprinting-privacy-11025770/): deleting the data does not undo what was learned from it. A device fingerprint links together ordinary things a company already has. Delete the fingerprint and the link can survive in a model, a risk score, or a list of flagged accounts. Anthropic says it is deleting the data. It has not said what it kept that was derived from it.
+
+## What you can do
+
+For websites, the tools exist and they work by giving wrong answers. Firefox's `privacy.resistFingerprinting`, Tor Browser, Safari's tracking prevention, Chrome's fingerprinting protection, and uBlock Origin each break a different part of the list above. Turning JavaScript off by default breaks most of it, at the cost of most of the web.
+
+For desktop apps there is no equivalent. A desktop app can call anything its process is allowed to call, and the only way to see what it asks for is to watch it. That is what LiteLoaderCC did, with a network inspector, an offline harness, and a week of work. That gap is the real finding. A browser can be inspected by anyone with a text editor. This desktop app could be inspected only by people who knew how to decrypt it, and only after someone noticed it was there.
+
+This page is the control group. One script, no network, every value written where you can see it. The data was already open. The only question left is who reads it, and whether they tell you.

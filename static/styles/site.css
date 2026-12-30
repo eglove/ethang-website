@@ -904,6 +904,104 @@ hr {
   border-block-end: 0;
 }
 
+/* ── The live fingerprint panel (blog/what-was-already-open) ─────────
+ *
+ * One row per datapoint. The value column is filled by the inline script
+ * that post opts into; without it the cells read "needs script", which is
+ * the honest default. The panel scrolls sideways rather than squeezing four
+ * columns into a phone, and the wrapper is focusable so a keyboard can
+ * scroll it. */
+.fp {
+  overflow-x: auto;
+  border: 1px solid var(--night-owl-border);
+  border-radius: var(--radius-lg);
+  background: var(--night-owl-surface);
+}
+
+.fp__table {
+  min-inline-size: 46rem;
+}
+
+.fp__table caption {
+  padding: var(--space-sm) var(--space-md);
+  color: var(--night-owl-muted);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line);
+  text-align: start;
+}
+
+.fp__table th[scope="row"] {
+  inline-size: 10rem;
+  color: var(--night-owl-fg);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.fp__group td {
+  padding-block: var(--space-xs);
+  background: rgba(127, 219, 202, 0.06);
+  color: var(--night-owl-cyan);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fp__v {
+  inline-size: 15rem;
+  color: var(--night-owl-mint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line);
+  overflow-wrap: anywhere;
+}
+
+.fp__tag {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--night-owl-border);
+  border-radius: 999px;
+  color: var(--night-owl-cyan);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.fp__tag--yes {
+  border-color: rgba(197, 228, 120, 0.45);
+  color: var(--night-owl-green);
+}
+
+.fp__tag--no {
+  color: var(--night-owl-muted);
+}
+
+.fp__tag--web-no {
+  color: var(--night-owl-muted);
+}
+
+
+.fp__tag--unknown {
+  border-color: rgba(236, 196, 141, 0.45);
+  color: var(--night-owl-yellow);
+}
+
+.fp__tag--apps-some {
+  border-color: rgba(130, 170, 255, 0.45);
+  color: var(--night-owl-blue);
+}
+
+.fp__tag--apps-rare {
+  border-color: rgba(236, 196, 141, 0.45);
+  color: var(--night-owl-yellow);
+}
+
+.fp__tag--apps-none {
+  color: var(--night-owl-muted);
+}
+
 .blog-prose blockquote.quote {
   font-style: italic;
 }

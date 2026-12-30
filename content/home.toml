@@ -75,7 +75,7 @@ detail = 'Cloudflare Workers RPC and Drizzle. Course tracking with structured le
 
 [[monorepoProjects]]
 name = 'This site (ethang-website)'
-detail = "Rust, static HTML, and Cloudflare's asset worker. The page you are reading, built from markdown with no JavaScript in the output."
+detail = "Rust, static HTML, and Cloudflare's asset worker. The page you are reading, built from markdown with one inlined script and nothing fetched from another origin."
 
 [[monorepoProjects]]
 name = 'RSS pipeline (ethang-rss)'

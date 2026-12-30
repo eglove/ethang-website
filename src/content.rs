@@ -24,6 +24,8 @@ pub struct Post {
     pub updated_date: Option<i64>,
     pub featured_image: Option<String>,
     pub featured_image_alt: Option<String>,
+    /// The name of an inline script this post opts into, if any.
+    pub script: Option<String>,
     /// Everything after the closing `---`, untouched for the markdown stage.
     pub body: String,
 }
@@ -93,6 +95,7 @@ pub fn parse_frontmatter(frontmatter: &str) -> Result<Post> {
     let mut updated_date = None;
     let mut featured_image = None;
     let mut featured_image_alt = None;
+    let mut script = None;
 
     for (index, line) in frontmatter.lines().enumerate() {
         let line = line.trim_end_matches('\r').trim();
@@ -111,6 +114,7 @@ pub fn parse_frontmatter(frontmatter: &str) -> Result<Post> {
             "blogCategory" => category = none_if_empty(value),
             "featuredImage" => featured_image = none_if_empty(value),
             "featuredImageAlt" => featured_image_alt = none_if_empty(value),
+            "script" => script = none_if_empty(value),
             "pubDate" => {
                 let parsed = parse_date(&value).ok_or_else(|| {
                     anyhow::anyhow!("pubDate is not an RFC3339 timestamp: {value}")
@@ -124,6 +128,15 @@ pub fn parse_frontmatter(frontmatter: &str) -> Result<Post> {
                 updated_date = Some(parsed);
             }
             other => bail!("unknown frontmatter key `{other}` on line {}", index + 1),
+        }
+    }
+
+    if let Some(name) = &script {
+        if !crate::probe::NAMES.contains(&name.as_str()) {
+            bail!(
+                "unknown script `{name}`: expected one of {}",
+                crate::probe::NAMES.join(", ")
+            );
         }
     }
 
@@ -142,6 +155,7 @@ pub fn parse_frontmatter(frontmatter: &str) -> Result<Post> {
         updated_date,
         featured_image,
         featured_image_alt,
+        script,
         body: String::new(),
     })
 }

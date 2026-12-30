@@ -228,7 +228,11 @@ pub fn render_post(post: &Post, body_html: &str) -> String {
         &[("class", "blog-prose")],
         &[body_html.to_string()],
     );
-    el("div", &[("class", "page blog-post")], &[heading, article])
+    let mut children = vec![heading, article];
+    if let Some(script) = post.script.as_deref().and_then(crate::probe::source) {
+        children.push(el("script", &[], &[crate::html::raw(script)]));
+    }
+    el("div", &[("class", "page blog-post")], &children)
 }
 
 /// The complete document for one post, shell and all.
@@ -525,6 +529,7 @@ mod tests {
             updated_date: None,
             featured_image: None,
             featured_image_alt: None,
+            script: None,
             body: String::new(),
         }
     }

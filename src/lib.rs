@@ -1,8 +1,8 @@
 //! ethang.dev as a fully static site, rendered by Rust.
 //!
-//! Every module here exists to turn `content/` into `dist/`: plain HTML, CSS,
-//! and assets. No JavaScript is produced at any point, and `tests/no_javascript.rs`
-//! enforces that over both the repository and the build output.
+//! Every module here exists to turn `content/` into `dist/`: HTML, CSS, and
+//! assets, plus the one inline script a page opts into. Nothing is fetched from
+//! another origin and nothing runs on a server.
 
 pub mod content;
 pub mod css;
@@ -15,4 +15,5 @@ pub mod llms;
 pub mod markdown;
 pub mod math;
 pub mod pages;
+pub mod probe;
 pub mod rss;

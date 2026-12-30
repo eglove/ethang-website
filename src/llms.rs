@@ -68,7 +68,7 @@ pub const SUMMARY: &str = "Ethan Glover's site: notes on software engineering, d
 ///
 /// The spec allows any non-heading markdown here, and this is the one place a
 /// reader learns that the markdown twins exist and what they contain.
-const GUIDANCE: &str = "Every page on this site has a markdown version at the same path with `.md` appended to its directory: `/blog/<slug>/index.md` is the markdown of `/blog/<slug>/`, and `/index.md` is the markdown of the home page. The HTML pages carry no JavaScript, inline all of their CSS, and are minified. `llms-full.txt` at the site root is this file with every page's body inlined.";
+const GUIDANCE: &str = "Every page on this site has a markdown version at the same path with `.md` appended to its directory: `/blog/<slug>/index.md` is the markdown of `/blog/<slug>/`, and `/index.md` is the markdown of the home page. The HTML pages inline all of their CSS, load no script from another origin, and are minified. `llms-full.txt` at the site root is this file with every page's body inlined.";
 
 /// The absolute URL of a markdown twin, for a link in either file.
 pub fn absolute(path: &str) -> String {

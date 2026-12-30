@@ -5,7 +5,7 @@
 //! each component invocation is rewritten into the HTML it used to render,
 //! and pulldown-cmark parses the rest as ordinary markdown. That
 //! keeps the post bodies readable as prose in `content/` while the output is
-//! plain HTML with no JavaScript anywhere.
+//! plain HTML, with a script only where a post opts into one.
 //!
 //! Three rewrites happen before the parser runs: the four components plus
 //! `Heading` become their elements, the `import` lines that bind post assets
@@ -400,12 +400,13 @@ enum AttrValue {
 
 /// The MDX components this site supports, in the order the scanner looks for
 /// them. Anything else in the body is left exactly as written.
-const COMPONENTS: [&str; 5] = [
+const COMPONENTS: [&str; 6] = [
     "Blockquote",
     "VideoEmbed",
     "PostTable",
     "PostImage",
     "Heading",
+    "FingerprintTable",
 ];
 
 /// Rewrite the four MDX components into the HTML they rendered as, and drop
@@ -533,6 +534,7 @@ fn expand_at_markdown(
         "Blockquote" => markdown_blockquote(&attrs, inner),
         "VideoEmbed" => markdown_video(&attrs)?,
         "PostTable" => markdown_table(&attrs)?,
+        "FingerprintTable" => crate::probe::table_markdown(),
         "PostImage" => markdown_image(&attrs, imports, asset_url),
         "Heading" => markdown_heading(&attrs, inner),
         _ => return None,
@@ -738,6 +740,7 @@ fn expand_at(
         "Blockquote" => render_blockquote(&attrs, inner),
         "VideoEmbed" => render_video_embed(&attrs)?,
         "PostTable" => render_post_table(&attrs)?,
+        "FingerprintTable" => crate::probe::table_html(),
         "PostImage" => render_post_image(&attrs, imports, asset_url, asset_size),
         "Heading" => render_heading(&attrs, inner),
         _ => return None,
