@@ -195,11 +195,11 @@ by = 'Mike North'
 url = 'https://master.dev/courses/domain-modeling/'
 
 [[stages.groups.entries]]
-marker = 'book'
-title = 'Problem Frames'
-note = 'The best treatment of why the hard part of a requirement is the boundary between the machine and the world it models.'
+marker = 'paper'
+title = 'The World and the Machine'
+note = 'The boundary between the machine and the world it serves, and why the hard part of a requirement lives there: the competing demands of the machine and the world must be balanced, and failing to balance them harms the work. Free to read.'
 by = 'Michael Jackson'
-url = 'https://www.informit.com/store/problem-frames-analysing-structuring-software-development-9780201596274'
+url = 'https://users.ece.utexas.edu/~perry/education/SE-Intro/jackson-icse95.pdf'
 
 [[stages]]
 number = 4
