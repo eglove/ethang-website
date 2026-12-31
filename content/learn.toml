@@ -199,7 +199,7 @@ marker = 'book'
 title = 'Problem Frames'
 note = 'The best treatment of why the hard part of a requirement is the boundary between the machine and the world it models.'
 by = 'Michael Jackson'
-url = 'https://link.springer.com/book/10.1007/978-3-540-68279-0'
+url = 'https://www.informit.com/store/problem-frames-analysing-structuring-software-development-9780201596274'
 
 [[stages]]
 number = 4
@@ -280,7 +280,7 @@ url = 'https://github.com/github/spec-kit'
 marker = 'paper'
 title = 'The MCP specification'
 note = "The interface contract for tool use. Specifying the tools an AI agent can call is this stage's skill applied."
-url = 'https://modelcontextprotocol.io'
+url = 'https://modelcontextprotocol.io/specification'
 
 [[stages.groups.entries]]
 marker = 'paper'
@@ -319,7 +319,7 @@ marker = 'paper'
 title = 'Context Rot: How Increasing Input Tokens Impacts LLM Performance'
 note = 'The measured version of what practitioners call context rot: eighteen models, including the current frontier, degrade as input length grows, and not uniformly. The benchmark everyone trusted for long context is a lexical lookup that hides it. Read this before you trust a long session, and before you trust a vendor telling you the window is big enough.'
 by = 'Hong, Troynikov, Huber (Chroma)'
-url = 'https://research.trychroma.com/context-rot'
+url = 'https://www.trychroma.com/research/context-rot'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -567,10 +567,11 @@ note = 'Stryker and mutmut. The check on the check: coverage says a line ran, mu
 url = 'https://stryker-mutator.io/'
 
 [[stages.groups.entries]]
-marker = 'lab'
-title = 'Playwright and Testcontainers'
-note = 'Browser and dependency testing you can have running in an afternoon.'
-url = 'https://playwright.dev/'
+marker = 'course'
+title = 'Playwright: Automated Testing & AI Workflows'
+note = 'End-to-end testing fundamentals, then the verification loop that hands a coding agent a check it cannot fake: selectors, network mocking, and authentication state. Four and a half hours.'
+by = 'Steve Kinney'
+url = 'https://master.dev/courses/playwright/'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -656,9 +657,9 @@ url = 'https://pdos.csail.mit.edu/6.5840/'
 [[stages.groups.entries]]
 marker = 'video'
 title = 'Database Systems'
-note = 'CMU 15-445. Free lectures, and the most entertaining database course in existence. The invariants agents break most often live in the schema and the transaction boundary.'
+note = 'CMU 15-445, the Fall 2025 lectures. Free, and the most entertaining database course in existence. The invariants agents break most often live in the schema and the transaction boundary.'
 by = 'Andy Pavlo'
-url = 'https://15445.courses.cs.cmu.edu/fall2025/'
+url = 'https://www.youtube.com/playlist?list=PLSE8ODhjZXjYMAgsGH-GtY5rJYZ6zjsd5'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -733,7 +734,7 @@ slug = 'ai-engineering-as-engineering'
 title = 'AI engineering, as engineering'
 lede = 'How to know whether an AI feature works: what the model is doing underneath, and the evals that score it.'
 doneWhen = 'An eval suite where a prompt change moved the score in the direction you predicted before running it.'
-pairWith = 'Watch Karpathy to see what the model is doing, then read the eval material, because a prompt you cannot score is a guess.'
+pairWith = 'Watch Karpathy to see what the model is doing, then take Applied AI Engineering Fundamentals to build the eval harness, because a prompt you cannot score is a guess.'
 
 [[stages.groups]]
 heading = "The builder's account"
@@ -751,7 +752,7 @@ marker = 'video'
 title = 'Neural networks series'
 note = 'The animated version, if you want the intuition before the code.'
 by = '3Blue1Brown'
-url = 'https://www.3blue1brown.com/topics/neural-networks'
+url = 'https://www.3blue1brown.com/?topic=neural-networks'
 
 [[stages.groups.entries]]
 marker = 'course'
@@ -776,7 +777,14 @@ url = 'https://huyenchip.com/books/'
 
 [[stages.groups]]
 heading = "The auditor's account"
-blurb = "Evals are the checking track for this stage, and the skeptical empirical lens is what keeps the builder's account honest."
+blurb = "Evals are the checking track for this stage: first the course that builds the harness by hand, then the skeptical empirical lens that keeps the builder's account honest."
+
+[[stages.groups.entries]]
+marker = 'course'
+title = 'Applied AI Engineering Fundamentals'
+note = 'The follow-along for this stage, and the only entry here you can practise its check against: add an agentic chat interface to a real application, then build the eval harness and use it to drive context engineering, tool use, and RAG. Nine hours, with quizzes.'
+by = 'Scott Moss'
+url = 'https://master.dev/courses/ai-engineering/'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -820,14 +828,14 @@ marker = 'book'
 title = 'Thinking in Bets'
 note = 'Separating luck from decision quality.'
 by = 'Annie Duke'
-url = 'https://www.hachettebookgroup.com/titles/annie-duke/thinking-in-bets/9780735216358/'
+url = 'https://www.penguinrandomhouse.com/books/552885/thinking-in-bets-by-annie-duke/'
 
 [[stages.groups.entries]]
 marker = 'book'
 title = 'Superforecasting'
 note = 'Calibration, and how accuracy is actually scored.'
 by = 'Philip Tetlock, Dan Gardner'
-url = 'https://www.goodreads.com/book/show/25330199-superforecasting'
+url = 'https://www.penguinrandomhouse.com/books/227815/superforecasting-by-philip-e-tetlock-and-dan-gardner/'
 
 [[stages.groups.entries]]
 marker = 'book'
@@ -856,10 +864,10 @@ blurb = 'The primary sources behind every claim above, and the reason this stage
 
 [[stages.groups.entries]]
 marker = 'paper'
-title = 'The programmer and the coder'
-note = "1954, on the programmer and coder split, and why the coder's job would be the first replaced by the computer itself."
+title = 'Automatic Programming: Definitions'
+note = "1954. Hopper defines the split: a programmer plans the solution and the coder reduces the flow chart to code, and it is the coder's work that she calls the first human operation to be replaced by the computer itself."
 by = 'Grace Hopper'
-url = 'https://doi.org/10.1145/3639562'
+url = 'https://books.google.com/books?id=6AkgAAAAIAAJ&pg=PA1'
 
 [[stages.groups.entries]]
 marker = 'paper'
@@ -918,5 +926,5 @@ url = 'https://paperswelove.org/'
 marker = 'video'
 title = 'SE Radio'
 note = 'Interviews with the people who wrote the systems. The best commute-length source here.'
-url = 'https://www.se-radio.net/'
+url = 'https://se-radio.net/'
 

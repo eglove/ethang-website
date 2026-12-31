@@ -129,6 +129,11 @@ These fail the build or the test suite. A rewrite must satisfy all of them.
    A `403` is usually bot filtering, not a dead link: confirm with `web_fetch` before
    replacing it. A `000` or a `404` is dead. A redirect that lands somewhere unrelated means the
    page moved and the URL should be updated to the destination.
+
+   `python quality/check_learn_links.py` runs the status check over every entry in the file and
+   adds a title check: a page whose title shares no words with the entry's title is how a link
+   that points at the wrong page shows up, which a status check cannot see. Treat its title
+   findings as review cues rather than failures.
 5. Edit `content/learn.toml`. Prefer `edit` with hunks over rewriting the file, unless the
    change really is a rewrite, in which case write the whole file deliberately and read it back.
 6. If the stage count, the intro, or the start-here pointer changed, update the renderer:
